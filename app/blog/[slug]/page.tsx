@@ -75,6 +75,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     publishedAt: meta.date,
   });
 
+  const dateLabel = new Date(meta.date).toLocaleDateString(locale === "ro" ? "ro-RO" : "en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
   return (
     <article className="pb-24 pt-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -82,55 +88,54 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <Container className="max-w-4xl">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+          className="mono inline-flex items-center gap-2 text-[11px] tracking-[0.16em] text-ink-soft uppercase transition-colors hover:text-accent"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           {dictionary.blogPage.backToBlog}
         </Link>
 
-        <header className="mt-6 border-b border-slate-200 pb-8 dark:border-white/10">
-          <div className="flex flex-wrap gap-2">
+        <header className="mt-6 border-b border-line-subtle pb-8">
+          <p className="mono flex items-center gap-2 text-[11px] tracking-[0.2em] text-ink-mono uppercase">
+            <span className="text-ink-faint">{"//"}</span>
+            <span>technical_notes/{meta.slug.replace(/-/g, "_")}.mdx</span>
+          </p>
+
+          <div className="mt-5 flex flex-wrap gap-1.5">
             {meta.tags.map((tag) => (
-              <Badge key={tag} variant="muted">
+              <Badge key={tag} variant="mono">
                 {tag}
               </Badge>
             ))}
           </div>
 
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 md:text-5xl dark:text-white">{meta.title}</h1>
-          <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600 dark:text-zinc-300">{meta.description}</p>
-          <p className="mt-4 text-sm text-slate-500 dark:text-zinc-400">
-            {new Date(meta.date).toLocaleDateString(locale === "ro" ? "ro-RO" : "en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-            {" • "}
+          <h1 className="mt-5 text-3xl font-semibold tracking-[-0.01em] text-ink md:text-5xl">{meta.title}</h1>
+          <p className="mt-4 max-w-3xl text-[17px] leading-8 text-ink-soft">{meta.description}</p>
+          <p className="mono mt-4 text-[11px] tracking-[0.16em] text-ink-faint uppercase">
+            {dateLabel}
+            {" · "}
             {meta.readingTime}
           </p>
         </header>
 
         {meta.cover ? (
-          <div className="relative mt-8 aspect-[16/8] overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10">
+          <div className="relative mt-8 aspect-[16/10] overflow-hidden rounded-md border border-line bg-canvas">
             <Image src={meta.cover} alt={meta.title} fill className="object-cover" priority />
           </div>
         ) : null}
 
-        <div className="prose prose-slate mt-10 max-w-none dark:prose-invert dark:prose-zinc">{content}</div>
+        <div className="mt-10 max-w-3xl">{content}</div>
 
-        <nav className="mt-14 grid gap-4 border-t border-slate-200 pt-8 md:grid-cols-2 dark:border-white/10">
+        <nav className="mt-14 grid gap-4 border-t border-line-subtle pt-8 md:grid-cols-2">
           {adjacent.previous ? (
             <Link
               href={`/blog/${adjacent.previous.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white/90 p-4 transition hover:border-cyan-500/40 dark:border-white/10 dark:bg-white/5 dark:hover:border-cyan-400/40"
+              className="group rounded-md border border-line bg-elevated/95 p-4 transition-colors hover:border-accent/45"
             >
-              <p className="text-xs tracking-[0.16em] text-slate-500 uppercase dark:text-zinc-500">{dictionary.common.previousPost}</p>
-              <p className="mt-2 text-slate-800 group-hover:text-cyan-700 dark:text-zinc-100 dark:group-hover:text-cyan-200">
-                {adjacent.previous.title}
-              </p>
+              <p className="mono text-[10.5px] tracking-[0.18em] text-ink-faint uppercase">{dictionary.common.previousPost}</p>
+              <p className="mt-2 text-ink transition-colors group-hover:text-accent">{adjacent.previous.title}</p>
             </Link>
           ) : (
-            <span className="rounded-2xl border border-slate-200 bg-white/90 p-4 text-sm text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-500">
+            <span className="rounded-md border border-line-subtle bg-canvas/40 p-4 mono text-[10.5px] tracking-[0.18em] text-ink-faint uppercase">
               {dictionary.common.noPreviousPost}
             </span>
           )}
@@ -138,16 +143,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           {adjacent.next ? (
             <Link
               href={`/blog/${adjacent.next.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white/90 p-4 text-right transition hover:border-cyan-500/40 dark:border-white/10 dark:bg-white/5 dark:hover:border-cyan-400/40"
+              className="group rounded-md border border-line bg-elevated/95 p-4 text-right transition-colors hover:border-accent/45"
             >
-              <p className="text-xs tracking-[0.16em] text-slate-500 uppercase dark:text-zinc-500">{dictionary.common.nextPost}</p>
-              <p className="mt-2 inline-flex items-center gap-2 text-slate-800 group-hover:text-cyan-700 dark:text-zinc-100 dark:group-hover:text-cyan-200">
+              <p className="mono text-[10.5px] tracking-[0.18em] text-ink-faint uppercase">{dictionary.common.nextPost}</p>
+              <p className="mt-2 inline-flex items-center gap-2 text-ink transition-colors group-hover:text-accent">
                 {adjacent.next.title}
                 <ArrowRight className="h-4 w-4" />
               </p>
             </Link>
           ) : (
-            <span className="rounded-2xl border border-slate-200 bg-white/90 p-4 text-right text-sm text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-zinc-500">
+            <span className="rounded-md border border-line-subtle bg-canvas/40 p-4 text-right mono text-[10.5px] tracking-[0.18em] text-ink-faint uppercase">
               {dictionary.common.noNextPost}
             </span>
           )}

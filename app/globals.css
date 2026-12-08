@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* The site is dark-only (<html class="dark">). Without this, Tailwind v4
+   compiles `dark:` to prefers-color-scheme, so visitors on a light OS got
+   the light variants (dark text on the dark canvas). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================
    ALBOT-OS — Retro Programming Workstation
    Premium retro PC vibe. Warm phosphor cream on cool graphite,

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Send } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import type { PostMeta } from "@/lib/mdx";
 import type { ProjectEntry } from "@/content/projects";
@@ -35,7 +35,7 @@ const GithubFeed = dynamic(() => import("@/components/GithubFeed").then((module)
       {Array.from({ length: 4 }).map((_, index) => (
         <div
           key={`github-skeleton-${index}`}
-          className="h-16 animate-pulse rounded-2xl border border-line bg-white/4"
+          className="h-[66px] animate-pulse rounded-md border border-line-subtle bg-elevated/60"
         />
       ))}
     </div>
@@ -48,6 +48,10 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
   const whyChooseItems = useMemo(() => localizePrinciples(profile.principles, locale), [locale]);
   const experienceItems = useMemo(() => localizeExperience(experience, locale), [locale]);
   const skillGroups = useMemo(() => localizeSkills(skills, locale), [locale]);
+  // Public GitHub activity is often empty (client work is private): hide the
+  // section rather than show an empty block.
+  const [showGithub, setShowGithub] = useState(true);
+  const hideGithub = useCallback(() => setShowGithub(false), []);
   const featuredItems = useMemo(() => localizeProjects(featuredProjects, locale), [featuredProjects, locale]);
 
   const socialLabelMap = useMemo(
@@ -133,16 +137,18 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
         variant="light"
       />
 
-      <Section
-        id="github"
-        commandIndex="06"
-        command="github.feed"
-        eyebrow={dictionary.home.github.eyebrow}
-        title={dictionary.home.github.title}
-        description={dictionary.home.github.description}
-      >
-        <GithubFeed limit={10} />
-      </Section>
+      {showGithub ? (
+        <Section
+          id="github"
+          commandIndex="06"
+          command="github.feed"
+          eyebrow={dictionary.home.github.eyebrow}
+          title={dictionary.home.github.title}
+          description={dictionary.home.github.description}
+        >
+          <GithubFeed limit={10} onUnavailable={hideGithub} />
+        </Section>
+      ) : null}
 
       <Section
         id="blog-preview"

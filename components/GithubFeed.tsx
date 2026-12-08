@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
+import { ro } from "date-fns/locale";
 import {
   Activity,
   AlertCircle,
@@ -38,16 +39,22 @@ type GithubResponse = {
 
 function GithubSkeleton() {
   return (
-    <ul className="space-y-3">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <li key={`github-skeleton-${index}`} className="h-[74px] animate-pulse rounded-2xl border border-slate-200 bg-white/85 dark:border-white/10 dark:bg-white/5" />
+    <ul className="space-y-3" aria-hidden>
+      {Array.from({ length: 4 }).map((_, index) => (
+        <li key={`github-skeleton-${index}`} className="h-[66px] animate-pulse rounded-md border border-line-subtle bg-elevated/60" />
       ))}
     </ul>
   );
 }
 
-export function GithubFeed({ limit = 10 }: { limit?: number }) {
-  const { dictionary } = useI18n();
+/**
+ * GithubFeed — recent public GitHub events.
+ * Most client work lives in private repositories, so the public feed can be
+ * empty; `onUnavailable` lets the parent hide the whole section instead of
+ * showing an empty "no events" block or a raw error.
+ */
+export function GithubFeed({ limit = 10, onUnavailable }: { limit?: number; onUnavailable?: () => void }) {
+  const { dictionary, locale } = useI18n();
   const [events, setEvents] = useState<GithubEventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,17 +103,19 @@ export function GithubFeed({ limit = 10 }: { limit?: number }) {
     };
   }, [dictionary.github.failed, dictionary.github.timeout, limit]);
 
+  const unavailable = !loading && (Boolean(error) || events.length === 0);
+  useEffect(() => {
+    if (unavailable) onUnavailable?.();
+  }, [unavailable, onUnavailable]);
+
   const content = useMemo(() => {
     if (loading) {
       return <GithubSkeleton />;
     }
 
-    if (error) {
-      return <p className="text-sm text-slate-500 dark:text-zinc-400">{error}</p>;
-    }
-
-    if (!events.length) {
-      return <p className="text-sm text-slate-500 dark:text-zinc-400">{dictionary.github.noEvents}</p>;
+    if (error || !events.length) {
+      // Parent hides the section; this text only shows if no parent does.
+      return <p className="mono text-[12px] text-ink-faint">{error ?? dictionary.github.noEvents}</p>;
     }
 
     return (
@@ -120,15 +129,18 @@ export function GithubFeed({ limit = 10 }: { limit?: number }) {
                 href={event.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white/85 p-4 transition hover:-translate-y-0.5 hover:border-cyan-500/40 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:hover:border-cyan-400/40 dark:hover:bg-white/10"
+                className="flex items-start gap-3 rounded-md border border-line bg-elevated/95 p-4 transition-colors hover:border-accent/45"
               >
-                <span className="mt-0.5 rounded-full border border-slate-300 p-1.5 text-cyan-700 dark:border-white/15 dark:text-cyan-300">
-                  <Icon className="h-4 w-4" />
+                <span className="mt-0.5 rounded-sm border border-line bg-canvas/60 p-1.5 text-accent">
+                  <Icon className="h-4 w-4" aria-hidden />
                 </span>
                 <span className="flex-1">
-                  <span className="block text-sm font-medium text-slate-900 dark:text-zinc-100">{event.title}</span>
-                  <span className="mt-1 block text-xs text-slate-500 dark:text-zinc-400">
-                    {formatDistanceToNow(new Date(event.createdAt), { addSuffix: true })}
+                  <span className="block text-[14px] font-medium text-ink">{event.title}</span>
+                  <span className="mono mt-1 block text-[11px] tracking-[0.04em] text-ink-faint">
+                    {formatDistanceToNow(new Date(event.createdAt), {
+                      addSuffix: true,
+                      locale: locale === "ro" ? ro : undefined,
+                    })}
                   </span>
                 </span>
               </Link>
@@ -137,7 +149,7 @@ export function GithubFeed({ limit = 10 }: { limit?: number }) {
         })}
       </motion.ul>
     );
-  }, [dictionary.github.noEvents, error, events, loading]);
+  }, [dictionary.github.noEvents, error, events, loading, locale]);
 
   return <div>{content}</div>;
 }
