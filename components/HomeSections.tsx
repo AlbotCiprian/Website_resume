@@ -128,7 +128,7 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
         items={techPartners}
         eyebrow={dictionary.home.integrations.eyebrow}
         title={dictionary.home.integrations.title}
-        durationSeconds={52}
+        durationSeconds={95}
         reverse
         variant="light"
       />

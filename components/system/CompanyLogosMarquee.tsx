@@ -4,13 +4,14 @@ import Image from "next/image";
 import { useMemo } from "react";
 
 import { clients } from "@/content/clients";
+import type { MarqueeLogo } from "@/content/types";
 import { cn } from "@/lib/utils";
 
 /**
  * CompanyLogosMarquee — infinite, edge-masked logo band.
  *
  * Reusable: pass any list of logos via `items` (companies/clients, or the
- * tech-stack, integrations & certifications set). Design:
+ * tech-stack & integrations set). Design:
  *   - A framed terminal strip (ALBOT-OS chrome) with a mono header.
  *   - Each logo sits on a "sample chip" so full-colour brand marks stay
  *     legible on the dark band WITHOUT any filter on the logo itself.
@@ -24,16 +25,7 @@ import { cn } from "@/lib/utils";
  *   - Reduced-motion users get a static, horizontally scrollable strip.
  */
 
-export type MarqueeLogo = {
-  /** Display name — used for the wordmark fallback and image alt text. */
-  name: string;
-  /** Path to a logo asset under /public. When omitted, a wordmark shows. */
-  logo?: string;
-  /** Optional external URL (opens the brand site in a new tab). */
-  url?: string;
-  /** Short mono tag shown under the wordmark fallback. */
-  tag?: string;
-};
+export type { MarqueeLogo } from "@/content/types";
 
 type ChipVariant = "light" | "dark";
 

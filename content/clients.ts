@@ -1,13 +1,13 @@
-import type { MarqueeLogo } from "@/components/system/CompanyLogosMarquee";
+import type { MarqueeLogo } from "@/content/types";
 
 /**
  * Companies, institutions & products Ciprian has delivered systems for —
  * rendered in the "worked with" logo band under the hero (dark chips).
  *
  * SINGLE SOURCE OF TRUTH. Edit here, never hardcode in components.
- * Only brands with a real logo live here; text-only employers stay in the
- * Experience timeline (`content/experience.ts`). Assets are normalised into
- * /public/images/clients/ (no-space filenames, optimised with sharp).
+ * Only names Ciprian has confirmed for public display. State institutions
+ * appear as a wordmark (no official coat of arms). Assets are normalised
+ * into /public/images/clients/ (no-space filenames, optimised with sharp).
  */
 export const clients: MarqueeLogo[] = [
   {
@@ -18,8 +18,7 @@ export const clients: MarqueeLogo[] = [
   },
   {
     name: "Ministry of Agriculture",
-    tag: "government",
-    logo: "/images/clients/ministry-agriculture.png",
+    tag: "public sector",
   },
   {
     name: "MegHome",
@@ -35,7 +34,7 @@ export const clients: MarqueeLogo[] = [
   },
   {
     name: "Claroche",
-    tag: "retail",
+    tag: "marketplace",
     logo: "/images/clients/claroche.png",
   },
   {
@@ -46,7 +45,7 @@ export const clients: MarqueeLogo[] = [
   },
   {
     name: "Sky With Class",
-    tag: "aviation",
+    tag: "erp · crm",
     logo: "/images/clients/sky-with-class.svg",
   },
   {
