@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Download } from "lucide-react";
 
 import { Section } from "@/components/Section";
@@ -6,8 +6,12 @@ import { TechStack } from "@/components/TechStack";
 import { Timeline } from "@/components/Timeline";
 import { Button } from "@/components/ui/button";
 import { experience } from "@/content/experience";
+import { pick, pickAll } from "@/content/l10n";
 import { profile } from "@/content/profile";
-import { getServerDictionary } from "@/lib/i18n-server";
+import { skills } from "@/content/skills";
+import { localizeExperience, localizeSkills } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -17,7 +21,8 @@ export const metadata = buildMetadata({
 });
 
 export default async function ResumePage() {
-  const dictionary = await getServerDictionary();
+  const locale = await getServerLocale();
+  const dictionary = getDictionary(locale);
 
   return (
     <div className="pb-24">
@@ -36,19 +41,19 @@ export default async function ResumePage() {
             </span>
           </div>
           <div className="p-6 md:p-8">
-            <p className="max-w-4xl text-[14.5px] leading-8 text-ink-soft">{profile.shortAbout}</p>
+            <p className="max-w-4xl text-[14.5px] leading-8 text-ink-soft">{pick(profile.shortAbout, locale)}</p>
             <div className="mt-4 space-y-3 text-[14.5px] leading-7 text-ink-soft">
-              {profile.about.map((paragraph) => (
+              {pickAll(profile.about, locale).map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild className="rounded-sm bg-accent text-canvas hover:bg-accent-warning">
-                <Link href={profile.resumePath} target="_blank">
+                <a href={profile.resumePath} download={profile.resumeFileName}>
                   <span className="mono mr-2 text-canvas/70">{">"}</span>
                   <Download className="mr-2 h-4 w-4" />
                   {dictionary.resumePage.downloadPdf}
-                </Link>
+                </a>
               </Button>
               <Button asChild variant="outline" className="rounded-sm border-line text-ink hover:border-accent/50 hover:bg-accent-soft hover:text-accent">
                 <Link href="/projects">
@@ -68,7 +73,7 @@ export default async function ResumePage() {
         title={dictionary.resumePage.careerTitle}
         description={dictionary.resumePage.careerDescription}
       >
-        <Timeline items={experience} />
+        <Timeline items={localizeExperience(experience, locale)} />
       </Section>
 
       <Section
@@ -78,7 +83,7 @@ export default async function ResumePage() {
         title={dictionary.resumePage.strengthsTitle}
         description={dictionary.resumePage.strengthsDescription}
       >
-        <TechStack groups={profile.skills} />
+        <TechStack groups={localizeSkills(skills, locale)} />
       </Section>
 
       <Section
@@ -96,8 +101,17 @@ export default async function ResumePage() {
             <div className="p-5">
               <h3 className="text-[16px] font-semibold text-ink">{dictionary.resumePage.education}</h3>
               <ul className="mt-4 space-y-2 border-l border-line-subtle pl-3 text-[14px] leading-7 text-ink-soft">
-                <li className="flex gap-2"><span aria-hidden className="mt-2.5 h-1 w-1 rounded-full bg-accent" />CEITI, Chișinău (2019 - 2023), Database Administration focus</li>
-                <li className="flex gap-2"><span aria-hidden className="mt-2.5 h-1 w-1 rounded-full bg-accent" />USM, Chișinău, Applied Information Science (part-time)</li>
+                {profile.education.map((item) => (
+                  <li key={item.school} className="flex gap-2">
+                    <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                    <span>
+                      <span className="text-ink">{item.school}</span>
+                      {item.period ? <span className="mono text-ink-faint"> · {item.period}</span> : null}
+                      <br />
+                      {pick(item.detail, locale)}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
           </article>
@@ -109,9 +123,9 @@ export default async function ResumePage() {
               <h3 className="text-[16px] font-semibold text-ink">{dictionary.resumePage.languages}</h3>
               <ul className="mt-4 space-y-2 border-l border-line-subtle pl-3 text-[14px] leading-7 text-ink-soft">
                 {profile.languages.map((language) => (
-                  <li key={language} className="flex gap-2">
+                  <li key={language.name.en} className="flex gap-2">
                     <span aria-hidden className="mt-2.5 h-1 w-1 rounded-full bg-accent-positive" />
-                    {language}
+                    {pick(language.name, locale)} — {pick(language.level, locale)}
                   </li>
                 ))}
               </ul>

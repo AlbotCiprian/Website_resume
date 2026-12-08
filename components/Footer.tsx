@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 
 import { Container } from "@/components/Container";
 import { useI18n } from "@/components/providers/language-provider";
-import { profile } from "@/content/profile";
+import { pick } from "@/content/l10n";
+import { profile, type SocialLink } from "@/content/profile";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,7 +21,9 @@ import { cn } from "@/lib/utils";
  *      and "system online" indicator.
  */
 export function Footer() {
-  const { dictionary } = useI18n();
+  const { dictionary, locale } = useI18n();
+  const socialHref = (label: SocialLink["label"]) =>
+    profile.socials.find((social) => social.label === label)?.href ?? profile.website;
   const clock = useUtcClock();
 
   const footerLinks = [
@@ -36,8 +39,8 @@ export function Footer() {
     {
       title: dictionary.footer.social,
       items: [
-        { label: dictionary.common.github, href: "https://github.com/AlbotCiprian" },
-        { label: dictionary.common.linkedin, href: "https://www.linkedin.com/in/albot-ciprian-a04024208/" },
+        { label: dictionary.common.github, href: socialHref("GitHub") },
+        { label: dictionary.common.linkedin, href: socialHref("LinkedIn") },
         { label: dictionary.common.email, href: `mailto:${profile.email}` },
       ],
     },
@@ -45,8 +48,8 @@ export function Footer() {
       title: dictionary.footer.contact,
       items: [
         { label: profile.email, href: `mailto:${profile.email}` },
-        { label: profile.phone, href: "tel:+37368968633" },
-        { label: profile.location, href: "#" },
+        { label: profile.phone, href: profile.phoneHref },
+        { label: pick(profile.location, locale), href: "#" },
       ],
     },
   ];
@@ -88,11 +91,11 @@ export function Footer() {
             </p>
 
             <div className="mt-6 flex items-center gap-2 text-ink-soft">
-              <ChannelLink href="https://github.com/AlbotCiprian" label="GitHub">
+              <ChannelLink href={socialHref("GitHub")} label="GitHub">
                 <Github className="h-4 w-4" />
               </ChannelLink>
               <ChannelLink
-                href="https://www.linkedin.com/in/albot-ciprian-a04024208/"
+                href={socialHref("LinkedIn")}
                 label="LinkedIn"
               >
                 <Linkedin className="h-4 w-4" />

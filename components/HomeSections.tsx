@@ -22,8 +22,11 @@ import { TechStack } from "@/components/TechStack";
 import { Timeline } from "@/components/Timeline";
 import { useI18n } from "@/components/providers/language-provider";
 import { experience } from "@/content/experience";
+import { pick } from "@/content/l10n";
 import { profile } from "@/content/profile";
+import { skills } from "@/content/skills";
 import { techPartners } from "@/content/tech-partners";
+import { localizeExperience, localizePrinciples, localizeSkills } from "@/lib/content";
 
 const GithubFeed = dynamic(() => import("@/components/GithubFeed").then((module) => module.GithubFeed), {
   ssr: false,
@@ -40,20 +43,11 @@ const GithubFeed = dynamic(() => import("@/components/GithubFeed").then((module)
 });
 
 export function HomeSections({ featuredProjects, latestPosts }: { featuredProjects: ProjectItem[]; latestPosts: PostMeta[] }) {
-  const { dictionary } = useI18n();
+  const { dictionary, locale } = useI18n();
 
-  const whyChooseItems = useMemo(() => {
-    return profile.whyChooseMe.map((item) => {
-      const localized = dictionary.whyChoose[item.id as keyof typeof dictionary.whyChoose];
-
-      return localized
-        ? {
-            ...item,
-            ...localized,
-          }
-        : item;
-    });
-  }, [dictionary]);
+  const whyChooseItems = useMemo(() => localizePrinciples(profile.principles, locale), [locale]);
+  const experienceItems = useMemo(() => localizeExperience(experience, locale), [locale]);
+  const skillGroups = useMemo(() => localizeSkills(skills, locale), [locale]);
 
   const socialLabelMap = useMemo(
     () => ({
@@ -91,7 +85,7 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
         title={dictionary.home.experience.title}
         description={dictionary.home.experience.description}
       >
-        <Timeline items={experience} />
+        <Timeline items={experienceItems} />
       </Section>
 
       <Section
@@ -126,7 +120,7 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
         title={dictionary.home.tech.title}
         description={dictionary.home.tech.description}
       >
-        <TechStack groups={profile.skills} />
+        <TechStack groups={skillGroups} />
       </Section>
 
       <CompanyLogosMarquee
@@ -219,14 +213,14 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
                     >
                       <span aria-hidden className="mono text-ink-faint">{">"}</span>
                       <Send className="h-3.5 w-3.5" />
-                      <span>{socialLabelMap[social.label as keyof typeof socialLabelMap] ?? social.label}</span>
+                      <span>{socialLabelMap[social.label]}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
               <div className="mt-8 border-t border-line-subtle pt-4 mono text-[11px] tracking-[0.18em] text-ink-faint uppercase">
                 <span aria-hidden className="text-ink-mono">$ </span>
-                location: {profile.location}
+                location: {pick(profile.location, locale)}
               </div>
             </div>
           </motion.article>
