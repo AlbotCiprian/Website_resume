@@ -73,7 +73,7 @@ function LogoChip({ item, variant }: { item: MarqueeLogo; variant: ChipVariant }
         <span
           className={cn(
             "mono mt-1 text-[10px] tracking-[0.2em] uppercase",
-            variant === "dark" ? "text-ink-faint" : "text-neutral-500",
+            variant === "dark" ? "text-ink-faint" : "text-neutral-600",
           )}
         >
           {item.tag}
