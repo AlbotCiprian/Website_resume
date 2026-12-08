@@ -44,7 +44,6 @@ export const dictionaries = {
       system: "ALBOT-OS · boot sequence",
       subtitle: "backend & full stack systems · initializing",
       skip: "click or press any key to skip",
-      aria: "Loading portfolio",
     },
     home: {
       clients: {
@@ -215,7 +214,6 @@ export const dictionaries = {
       system: "ALBOT-OS · secvență de boot",
       subtitle: "sisteme backend & full stack · inițializare",
       skip: "click sau orice tastă pentru a sări",
-      aria: "Se încarcă portofoliul",
     },
     home: {
       clients: {

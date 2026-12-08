@@ -12,7 +12,7 @@ type OperatorProfileCardProps = {
   region: string;
   /** Last identity field — label + value, e.g. EXP · 6+ YRS (facts only). */
   fact: { label: string; value: string };
-  /** Optional status flag. Defaults to AVAILABLE. */
+  /** Optional status flag in the header. Omit it when the page already shows availability. */
   status?: { label: string; tone: "positive" | "amber" | "muted" };
   className?: string;
 };
@@ -39,7 +39,7 @@ export function OperatorProfileCard({
   role,
   region,
   fact,
-  status = { label: "AVAILABLE", tone: "positive" },
+  status,
   className,
 }: OperatorProfileCardProps) {
   return (
@@ -59,10 +59,12 @@ export function OperatorProfileCard({
               user.profile
             </span>
           </div>
-          <span className="mono inline-flex items-center gap-1.5 rounded-sm border border-line-subtle bg-canvas/60 px-1.5 py-0.5 text-[9.5px] tracking-[0.2em] text-ink-mono uppercase">
-            <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status.tone])} />
-            {status.label}
-          </span>
+          {status ? (
+            <span className="mono inline-flex items-center gap-1.5 rounded-sm border border-line-subtle bg-canvas/60 px-1.5 py-0.5 text-[9.5px] tracking-[0.2em] text-ink-mono uppercase">
+              <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status.tone])} />
+              {status.label}
+            </span>
+          ) : null}
         </div>
       </header>
 
@@ -75,6 +77,7 @@ export function OperatorProfileCard({
             fill
             sizes="(max-width: 1024px) 80vw, 360px"
             priority
+            fetchPriority="high"
             className="object-cover object-center"
           />
 

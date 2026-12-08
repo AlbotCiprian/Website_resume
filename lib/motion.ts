@@ -71,6 +71,22 @@ export const staggerContainer: Variants = {
 /**
  * Tighter stagger for hero-line reveals (eyebrow → headline → lede → cta).
  */
+/**
+ * Above-the-fold entrance: transform only, never opacity. The hero is
+ * server-rendered and must be visible on the first paint (LCP, SEO, no-JS);
+ * a short rise keeps the motion without hiding the content.
+ */
+export const heroRise: Variants = {
+  hidden: { y: 10 },
+  visible: {
+    y: 0,
+    transition: {
+      duration: durations.slow,
+      ease: easeOut,
+    },
+  },
+};
+
 export const heroStagger: Variants = {
   hidden: {},
   visible: {

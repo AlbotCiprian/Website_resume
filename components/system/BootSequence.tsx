@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
+import { siteVersion } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 import { TypewriterText } from "./TypewriterText";
@@ -23,13 +24,15 @@ type BootSequenceProps = {
   className?: string;
 };
 
+// ~1.5 s in total: a short prelude, not a gate. The hero content below is
+// server-rendered and visible from the first paint.
 const DEFAULT_LINES: BootLine[] = [
-  { text: "booting albot-os v2026.05", status: "info", speed: 38 },
-  { text: "loading backend.architecture.modules", status: "ok", speed: 44 },
-  { text: "scanning production.experience", status: "ok", speed: 44 },
-  { text: "validating database.layer", status: "ok", speed: 46 },
-  { text: "initializing api.gateway", status: "ok", speed: 46 },
-  { text: "system ready.", status: "ok", speed: 30 },
+  { text: `booting albot-os v${siteVersion}`, status: "info", speed: 120 },
+  { text: "loading backend.architecture.modules", status: "ok", speed: 140 },
+  { text: "scanning production.experience", status: "ok", speed: 140 },
+  { text: "validating database.layer", status: "ok", speed: 140 },
+  { text: "mounting integrations.payments", status: "ok", speed: 140 },
+  { text: "system ready.", status: "ok", speed: 90 },
 ];
 
 const STATUS_TONE: Record<NonNullable<BootLine["status"]>, string> = {
@@ -52,10 +55,11 @@ const STATUS_LABEL: Record<NonNullable<BootLine["status"]>, string> = {
  * leaves a blinking cursor on the prompt.
  *
  * Behaviour:
- *   - prefers-reduced-motion: all lines appear instantly, then the cursor
- *     blinks once and `onComplete` fires.
- *   - The component is purely visual; consumers can listen to `onComplete`
- *     to chain follow-up reveals (e.g. headline appearing after boot).
+ *   - prefers-reduced-motion: all lines appear instantly and `onComplete`
+ *     fires.
+ *   - Purely decorative: `aria-hidden`, and every line's row is rendered
+ *     from the start (empty until typed) so nothing below it shifts.
+ *     Never gate real content on `onComplete`.
  */
 export function BootSequence({ lines = DEFAULT_LINES, onComplete, className }: BootSequenceProps) {
   const reducedMotion = useReducedMotion();
@@ -72,16 +76,19 @@ export function BootSequence({ lines = DEFAULT_LINES, onComplete, className }: B
   }, [reducedMotion, onComplete]);
 
   return (
-    <div className={cn("mono space-y-1.5 text-[12.5px] leading-6 md:text-[13px]", className)}>
+    <div aria-hidden className={cn("mono space-y-1.5 text-[12.5px] leading-6 md:text-[13px]", className)}>
       {lines.map((line, index) => {
         const isVisible = index <= currentLine;
         const isCurrent = index === currentLine && !reducedMotion;
         const isLast = index === lines.length - 1;
 
-        if (!isVisible) return null;
+        if (!isVisible) {
+          // Reserve the row so the content below never moves (CLS).
+          return <div key={index} className="h-6" />;
+        }
 
         return (
-          <div key={index} className="flex items-center gap-3">
+          <div key={index} className="flex h-6 items-center gap-3">
             <span aria-hidden className="text-ink-faint">{">"}</span>
             <span className="flex-1 text-ink-soft">
               {isCurrent ? (
@@ -96,7 +103,7 @@ export function BootSequence({ lines = DEFAULT_LINES, onComplete, className }: B
                       return;
                     }
                     // Move to the next line after a short beat.
-                    window.setTimeout(() => setTypedLine((value) => value + 1), 110);
+                    window.setTimeout(() => setTypedLine((value) => value + 1), 50);
                   }}
                 />
               ) : (

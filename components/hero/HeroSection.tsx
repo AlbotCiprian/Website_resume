@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Download, FileText, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import { ArchitectureCanvas } from "@/components/system/ArchitectureCanvas";
 import { BootSequence } from "@/components/system/BootSequence";
@@ -16,7 +15,8 @@ import { useI18n } from "@/components/providers/language-provider";
 import { architectureCopy } from "@/content/architecture";
 import { pick } from "@/content/l10n";
 import { profile } from "@/content/profile";
-import { fadeUp, heroStagger } from "@/lib/motion";
+import { siteVersion } from "@/lib/content";
+import { heroRise, heroStagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,28 +24,19 @@ import { cn } from "@/lib/utils";
  *
  * Composition (desktop, 12-col):
  *   - Top status bar: section ID, coordinates, build version
- *   - Left col (7): identity terminal — boot sequence → headline →
- *     animated lede with typewriter → CTAs → status indicators
+ *   - Left col (7): identity terminal — decorative boot log, then the
+ *     server-rendered headline, lede, CTAs and status indicators (never
+ *     hidden behind the boot: they are the LCP and the page's H1)
  *   - Right col (5): OperatorProfileCard (natural color portrait in
  *     retro ID frame) on top, ArchitectureCanvas terminal below — an
  *     illustrative reference architecture, not a live system
  *   - Diagnostics strip with CV-derived KPIs (content/metrics.ts)
  *
- * Mobile collapses everything into a single column and shortens the boot
- * sequence so first paint stays under control.
+ * Mobile collapses everything into a single column.
  */
 export function HeroSection() {
   const { dictionary, locale } = useI18n();
   const reducedMotion = useReducedMotion();
-  const [bootDone, setBootDone] = useState<boolean>(false);
-
-  // Failsafe: if for any reason BootSequence never fires onComplete,
-  // unlock the headline after 4s so the page is never stuck.
-  useEffect(() => {
-    if (bootDone || reducedMotion) return;
-    const id = window.setTimeout(() => setBootDone(true), 4000);
-    return () => window.clearTimeout(id);
-  }, [bootDone, reducedMotion]);
 
   return (
     <section
@@ -70,117 +61,106 @@ export function HeroSection() {
           className="mt-8 grid gap-8 md:mt-10 md:gap-10 lg:grid-cols-12 lg:gap-x-10"
         >
           {/* Left — Identity terminal */}
-          <motion.div variants={fadeUp} className="lg:col-span-7">
+          <motion.div variants={heroRise} className="lg:col-span-7">
             <TerminalWindow
               title="albot-os ~ /profile.boot"
-              badge="LIVE"
+              badge="READY"
               badgeTone="positive"
               promptText="> ready for input"
             >
-              {/* Boot sequence */}
-              <BootSequence onComplete={() => setBootDone(true)} />
+              {/* Boot log — decorative, aria-hidden, reserves its height (no layout shift) */}
+              <BootSequence />
 
-              {/* Divider that fades in once boot is done */}
-              <AnimatePresence>
-                {bootDone ? (
-                  <motion.div
-                    key="after-boot"
-                    initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <div className="hairline my-5" />
+              {/* Server-rendered identity — visible on the first paint, never gated by the boot log */}
+              <div className="hairline my-5" />
 
-                    {/* Headline */}
-                    <h1 className="text-ink">
-                      <span className="block text-[40px] leading-[1.02] font-semibold tracking-[-0.02em] md:text-[58px] xl:text-[72px]">
-                        ALBOT
-                      </span>
-                      <span className="block text-[40px] leading-[1.02] font-semibold tracking-[-0.02em] text-ink-soft md:text-[58px] xl:text-[72px]">
-                        CIPRIAN
-                        <span className="text-accent term-glow">.</span>
-                      </span>
-                    </h1>
+              {/* Headline */}
+              <h1 className="text-ink">
+                <span className="block text-[40px] leading-[1.02] font-semibold tracking-[-0.02em] md:text-[58px] xl:text-[72px]">
+                  ALBOT
+                </span>
+                <span className="block text-[40px] leading-[1.02] font-semibold tracking-[-0.02em] text-ink-soft md:text-[58px] xl:text-[72px]">
+                  CIPRIAN
+                  <span className="text-accent term-glow">.</span>
+                </span>
+              </h1>
 
-                    {/* Subtitle line — typed in once boot completes */}
-                    <p className="mono mt-3 text-[13px] tracking-[0.04em] text-ink-mono md:text-sm">
-                      <span aria-hidden className="text-ink-faint">$ </span>
-                      <TypewriterText
-                        text={profile.headline}
-                        speed={64}
-                        delay={150}
-                      />
-                    </p>
+              {/* Subtitle line — typed; the full text stays available to screen readers */}
+              <p className="mono mt-3 text-[13px] tracking-[0.04em] text-ink-mono md:text-sm">
+                <span aria-hidden className="text-ink-faint">$ </span>
+                <TypewriterText
+                  text={profile.headline}
+                  speed={64}
+                  delay={150}
+                />
+              </p>
 
-                    {/* Lede */}
-                    <p className="mt-5 max-w-2xl text-base leading-7 text-ink-soft md:text-[17px] md:leading-8">
-                      {pick(profile.heroIntro, locale)}
-                    </p>
+              {/* Lede */}
+              <p className="mt-5 max-w-2xl text-base leading-7 text-ink-soft md:text-[17px] md:leading-8">
+                {pick(profile.heroIntro, locale)}
+              </p>
 
-                    {/* CTAs as command buttons */}
-                    <div className="mt-7 flex flex-wrap gap-2.5">
-                      <Button
-                        asChild
-                        className="rounded-sm bg-accent px-5 text-canvas hover:bg-accent-warning focus-visible:ring-2 focus-visible:ring-accent/70"
-                      >
-                        <Link href="/projects">
-                          <span className="mono mr-2 text-canvas/70">{">"}</span>
-                          {dictionary.common.viewProjects}
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
+              {/* CTAs as command buttons */}
+              <div className="mt-7 flex flex-wrap gap-2.5">
+                <Button
+                  asChild
+                  className="rounded-sm bg-accent px-5 text-canvas hover:bg-accent-warning focus-visible:ring-2 focus-visible:ring-accent/70"
+                >
+                  <Link href="/projects">
+                    <span className="mono mr-2 text-canvas/70">{">"}</span>
+                    {dictionary.common.viewProjects}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
 
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="rounded-sm border-line bg-transparent text-ink hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
-                      >
-                        <a href={profile.resumePath} download={profile.resumeFileName}>
-                          <span className="mono mr-2 text-ink-faint">{">"}</span>
-                          {dictionary.common.downloadCv}
-                          <Download className="ml-2 h-4 w-4" />
-                        </a>
-                      </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-sm border-line bg-transparent text-ink hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
+                >
+                  <a href={profile.resumePath} download={profile.resumeFileName}>
+                    <span className="mono mr-2 text-ink-faint">{">"}</span>
+                    {dictionary.common.downloadCv}
+                    <Download className="ml-2 h-4 w-4" />
+                  </a>
+                </Button>
 
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="rounded-sm border-line bg-transparent text-ink hover:border-accent-positive/50 hover:bg-canvas/40 hover:text-accent-positive"
-                      >
-                        <Link href="#experience">
-                          <span className="mono mr-2 text-ink-faint">{">"}</span>
-                          {dictionary.common.resume}
-                          <FileText className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-sm border-line bg-transparent text-ink hover:border-accent-positive/50 hover:bg-canvas/40 hover:text-accent-positive"
+                >
+                  <Link href="#experience">
+                    <span className="mono mr-2 text-ink-faint">{">"}</span>
+                    {dictionary.common.resume}
+                    <FileText className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
 
-                      <Button
-                        asChild
-                        variant="ghost"
-                        className="rounded-sm px-3 text-ink-soft hover:bg-bezel/40 hover:text-ink"
-                      >
-                        <Link href="#contact">
-                          <span className="mono mr-2 text-ink-faint">{">"}</span>
-                          {dictionary.common.contact}
-                          <Mail className="ml-2 h-3.5 w-3.5" />
-                        </Link>
-                      </Button>
-                    </div>
+                <Button
+                  asChild
+                  variant="ghost"
+                  className="rounded-sm px-3 text-ink-soft hover:bg-bezel/40 hover:text-ink"
+                >
+                  <Link href="#contact">
+                    <span className="mono mr-2 text-ink-faint">{">"}</span>
+                    {dictionary.common.contact}
+                    <Mail className="ml-2 h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              </div>
 
-                    {/* Inline status indicators */}
-                    <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <StatusChip dot="positive" label="STATUS" value="AVAILABLE" />
-                      <StatusChip dot="amber" label="MODE" value={profile.heroStatus.mode} />
-                      <StatusChip dot="cyan" label="REGION" value={profile.heroStatus.region} />
-                    </div>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
+              {/* Inline status indicators */}
+              <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <StatusChip dot="positive" label="STATUS" value="AVAILABLE" />
+                <StatusChip dot="amber" label="MODE" value={profile.heroStatus.mode} />
+                <StatusChip dot="cyan" label="REGION" value={profile.heroStatus.region} />
+              </div>
             </TerminalWindow>
           </motion.div>
 
           {/* Right — Operator card + Architecture canvas */}
-          <motion.div variants={fadeUp} className="grid gap-5 lg:col-span-5">
+          <motion.div variants={heroRise} className="grid gap-5 lg:col-span-5">
             <OperatorProfileCard
               src={profile.avatar}
               alt={`${profile.name} portrait`}
@@ -188,7 +168,6 @@ export function HeroSection() {
               role={profile.headline}
               region={`${profile.city} · ${profile.countryCode}`}
               fact={{ label: "EXP", value: `${profile.yearsOfExperience} YRS` }}
-              status={{ label: "AVAILABLE", tone: "positive" }}
             />
 
             <TerminalWindow
@@ -234,7 +213,7 @@ function HeaderBar() {
         <span aria-hidden className="hidden text-ink-faint md:inline">·</span>
         <span className="text-ink-mono">Chișinău</span>
         <span aria-hidden className="hidden text-ink-faint md:inline">·</span>
-        <span className="text-ink-faint">build 2026.05</span>
+        <span className="text-ink-faint">build {siteVersion}</span>
       </div>
     </div>
   );

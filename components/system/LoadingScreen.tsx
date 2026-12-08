@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useI18n } from "@/components/providers/language-provider";
@@ -9,13 +10,15 @@ import { useI18n } from "@/components/providers/language-provider";
  * LoadingScreen — first-visit ALBOT-OS boot overlay.
  *
  * Behaviour:
- *   - Shows once per browser session (guarded by sessionStorage) so it
- *     never gets in the way of internal navigation or repeat visits.
- *   - Fixed full-screen, above everything, then fades out and unmounts.
- *   - Animates a boot log + progress fill to 100%, then releases.
+ *   - Shows at most once per browser session (sessionStorage), and only
+ *     when the session starts on the home page — deep links to a case
+ *     study, the resume or a blog post open straight to their content.
+ *   - ~1.1 s: a brief identity moment, not a wait. The page underneath is
+ *     already server-rendered (LCP does not wait for this overlay).
  *   - Click / any key skips immediately.
- *   - prefers-reduced-motion: no typing/sweep, a short static hold then
- *     an instant, gentle fade — accessible and non-nauseating.
+ *   - prefers-reduced-motion: not shown at all.
+ *   - aria-hidden: the real content is behind it; screen readers should
+ *     not hear a progress counter announced step by step.
  *
  * SSR-safe: the visibility decision runs after mount inside a rAF
  * callback (never a bare setState in the effect body), so there is no
@@ -36,6 +39,7 @@ const BOOT_STEPS = [
 
 export function LoadingScreen() {
   const reducedMotion = useReducedMotion();
+  const pathname = usePathname();
   const { dictionary } = useI18n();
   const t = dictionary.loading;
 
@@ -66,17 +70,13 @@ export function LoadingScreen() {
         /* private mode — still show the loader, just don't persist */
       }
 
+      // Only the home page gets the boot moment; reduced motion never does.
+      if (pathname !== "/" || reducedMotion) return;
+
       // Lock scroll while the overlay is up.
       prevOverflow.current = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       setVisible(true);
-
-      if (reducedMotion) {
-        setPct(100);
-        setStep(BOOT_STEPS.length - 1);
-        timers.current.push(window.setTimeout(dismiss, 700));
-        return;
-      }
 
       BOOT_STEPS.forEach((s, index) => {
         timers.current.push(
@@ -84,9 +84,9 @@ export function LoadingScreen() {
             setStep(index);
             setPct(s.pct);
             if (index === BOOT_STEPS.length - 1) {
-              timers.current.push(window.setTimeout(dismiss, 520));
+              timers.current.push(window.setTimeout(dismiss, 240));
             }
-          }, 340 + index * 300),
+          }, 120 + index * 150),
         );
       });
     };
@@ -99,7 +99,9 @@ export function LoadingScreen() {
       timers.current = [];
       document.body.style.overflow = prevOverflow.current;
     };
-  }, [reducedMotion, dismiss]);
+    // Decided once, on the first page of the session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Restore scroll as soon as the overlay is dismissed.
   useEffect(() => {
@@ -121,13 +123,11 @@ export function LoadingScreen() {
       {visible ? (
         <motion.div
           key="albot-os-loader"
-          role="status"
-          aria-live="polite"
-          aria-label={t.aria}
+          aria-hidden
           onClick={dismiss}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-canvas"
         >
           {/* Ambient blueprint + vignette */}
@@ -154,10 +154,10 @@ export function LoadingScreen() {
               <p className="mono text-[10.5px] tracking-[0.4em] text-ink-faint uppercase">
                 {t.system}
               </p>
-              <h1 className="mt-3 text-[34px] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
+              <p className="mt-3 text-[34px] font-semibold tracking-[-0.02em] text-ink md:text-[40px]">
                 ALBOT<span className="text-ink-soft">-OS</span>
                 <span className="text-accent term-glow">.</span>
-              </h1>
+              </p>
               <p className="mono mt-2 text-[11px] tracking-[0.16em] text-ink-mono">
                 {t.subtitle}
               </p>

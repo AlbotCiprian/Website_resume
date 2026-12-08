@@ -59,30 +59,35 @@ export function TypewriterText({
 
     let cancelled = false;
     let index = 0;
+    let intervalId = 0;
     const intervalMs = Math.max(8, Math.round(1000 / speed));
 
     const startId = window.setTimeout(() => {
-      const id = window.setInterval(() => {
+      intervalId = window.setInterval(() => {
         if (cancelled) return;
         index += 1;
         setTypedOutput(text.slice(0, index));
         if (index >= text.length) {
-          window.clearInterval(id);
+          window.clearInterval(intervalId);
           setTypedDone(true);
           onDoneRef.current?.();
         }
       }, intervalMs);
     }, delay);
 
+    // Clear both timers: unmounting mid-typing must not leave a live interval.
     return () => {
       cancelled = true;
       window.clearTimeout(startId);
+      window.clearInterval(intervalId);
     };
   }, [text, speed, delay, reducedMotion]);
 
   return (
     <span className={cn("whitespace-pre-wrap", className)}>
-      <span>{output}</span>
+      {/* Screen readers get the full text once, not a partially typed string. */}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>{output}</span>
       {cursor && done ? (
         <span
           aria-hidden

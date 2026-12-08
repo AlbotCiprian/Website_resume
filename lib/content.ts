@@ -1,7 +1,7 @@
 import type { ExperienceEntry, ExperienceItem } from "@/content/experience";
 import { formatPeriod, pick, pickAll, type Locale } from "@/content/l10n";
 import type { MetricEntry } from "@/content/metrics";
-import type { PrincipleEntry } from "@/content/profile";
+import { profile, type PrincipleEntry } from "@/content/profile";
 import type { ProjectEntry, ProjectItem } from "@/content/projects";
 import type { SkillGroup, SkillGroupEntry } from "@/content/skills";
 
@@ -10,6 +10,9 @@ import type { SkillGroup, SkillGroupEntry } from "@/content/skills";
  * shapes the UI components render. Components keep their props unchanged;
  * only the page (server) or section (client) picks the locale.
  */
+
+/** "2026.12" — shown in the navbar, boot log and hero header. */
+export const siteVersion = profile.updatedAt.slice(0, 7).replace("-", ".");
 
 export function localizeExperience(entries: readonly ExperienceEntry[], locale: Locale): ExperienceItem[] {
   return entries.map((entry) => ({
