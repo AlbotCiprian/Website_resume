@@ -48,7 +48,7 @@ if (expectedRoles.length === 0) {
 }
 
 const { experience } = await load("content/experience.ts");
-const { formatPeriod } = await load("content/l10n.ts");
+const { formatPeriod, formatYearMonth } = await load("content/l10n.ts");
 
 if (experience.length !== expectedRoles.length) {
   fail(`content/experience.ts: ${experience.length} roles, CV has ${expectedRoles.length}.`);
@@ -81,7 +81,7 @@ if (headline && !headline.startsWith(profile.headline)) {
 const years = source.match(/^- Experience: (\d+\+) years \(since (\w+) (\d{4})\)/m);
 if (years) {
   if (profile.yearsOfExperience !== years[1]) fail(`content/profile.ts: yearsOfExperience "${profile.yearsOfExperience}" ≠ CV "${years[1]}"`);
-  const start = formatPeriod(profile.careerStart, "present", "en").split(" – ")[0];
+  const start = formatYearMonth(profile.careerStart, "en");
   if (start !== `${years[2]} ${years[3]}`) fail(`content/profile.ts: careerStart "${start}" ≠ CV "${years[2]} ${years[3]}"`);
 }
 

@@ -7,9 +7,8 @@ import { buildMetadata, projectsJsonLd } from "@/lib/seo";
 export const metadata = buildMetadata({
   title: "Projects",
   description:
-    "Enterprise and SaaS projects across banking platforms, analytics infrastructure, disaster recovery, and marketplace systems.",
+    "Case studies by Albot Ciprian: Corporate Man CRM (.NET, React), Xel AI Core, Instastore.md, Registrul Fermierului, MegHome, Claroche and more — APIs, data models, interfaces and integrations.",
   path: "/projects",
-  image: "/images/projects/eximbank-enterprise.webp",
 });
 
 export default async function ProjectsPage() {

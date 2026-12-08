@@ -43,7 +43,9 @@ export const profile = {
   phone: "+373 68968633",
   phoneHref: "tel:+37368968633",
   website: "https://www.ciprian-albot.dev",
-  careerStart: "2020-09" satisfies YearMonth,
+  /** Last content sync with the CV (sitemap lastModified, ProfilePage dateModified). */
+  updatedAt: "2026-12-08",
+  careerStart: "2020-09" as YearMonth,
   yearsOfExperience: "6+",
   /** Hero status chips (mono, uppercase — terminal tokens, same in EN/RO). */
   heroStatus: {

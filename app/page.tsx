@@ -1,12 +1,11 @@
-﻿import { HomeSections } from "@/components/HomeSections";
+import { HomeSections } from "@/components/HomeSections";
 import { projects } from "@/content/projects";
 import { getLatestPosts } from "@/lib/mdx";
-import { buildMetadata, personJsonLd, websiteJsonLd } from "@/lib/seo";
+import { buildMetadata, personJsonLd, siteConfig, websiteJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Albot Ciprian | Senior Backend Engineer & Systems Architect",
-  description:
-    "Premium portfolio focused on scalable backend systems, banking-grade reliability, and architecture leadership.",
+  title: siteConfig.title,
+  description: siteConfig.description,
   path: "/",
 });
 

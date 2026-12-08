@@ -12,11 +12,11 @@ import { skills } from "@/content/skills";
 import { localizeExperience, localizeSkills } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/i18n-server";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, profilePageJsonLd } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Resume",
-  description: "Online resume of Albot Ciprian with experience timeline and technical strengths.",
+  title: `Resume — ${profile.headline}`,
+  description: `Resume of ${profile.name}, ${profile.headline}: ${profile.yearsOfExperience} years across banking, enterprise, public sector and e-commerce. Experience, skills, education and CV download.`,
   path: "/resume",
 });
 
@@ -26,6 +26,8 @@ export default async function ResumePage() {
 
   return (
     <div className="pb-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageJsonLd()) }} />
+
       <Section
         commandIndex="01"
         command="resume.profile"

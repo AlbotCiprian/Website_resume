@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     const base = buildMetadata({
       title: meta.title,
       description: meta.description,
+      // Covers are SVG; social previews need the raster site OG image.
       path: `/blog/${meta.slug}`,
-      image: meta.cover,
     });
 
     return {
@@ -73,7 +73,6 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     description: meta.description,
     slug: meta.slug,
     publishedAt: meta.date,
-    image: meta.cover,
   });
 
   return (

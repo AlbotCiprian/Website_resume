@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import { Toaster } from "sonner";
 
@@ -31,22 +31,17 @@ export const metadata: Metadata = {
     template: "%s | Albot Ciprian",
   },
   description: siteConfig.description,
-  applicationName: "Albot Ciprian Portfolio",
+  applicationName: `${siteConfig.name} — Portfolio`,
   creator: siteConfig.creator,
-  keywords: [
-    "Senior Backend Engineer",
-    "Systems Architect",
-    "Node.js",
-    "Backend Portfolio",
-    "API Architecture",
-  ],
+  keywords: siteConfig.keywords,
   openGraph: {
     type: "website",
     locale: "en_US",
+    alternateLocale: ["ro_RO"],
     title: siteConfig.title,
     description: siteConfig.description,
     url: siteConfig.url,
-    siteName: "Albot Ciprian Portfolio",
+    siteName: siteConfig.name,
     images: [
       {
         url: siteConfig.ogImage,
