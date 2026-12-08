@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 
 import type { ExperienceItem } from "@/content/experience";
+import { siteVersion } from "@/lib/content";
 import { fadeUp, revealOnScroll, staggerContainer } from "@/lib/motion";
 
 import { TimelineItem } from "@/components/TimelineItem";
@@ -73,7 +74,7 @@ export function Timeline({ items }: { items: ExperienceItem[] }) {
         </span>
         <span className="mono inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] text-ink-faint uppercase">
           <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
-          live
+          synced {siteVersion}
         </span>
       </div>
     </motion.div>

@@ -1,4 +1,4 @@
-﻿export const locales = ["en", "ro"] as const;
+export const locales = ["en", "ro"] as const;
 
 export type Locale = (typeof locales)[number];
 
@@ -39,6 +39,12 @@ export const dictionaries = {
       nextPost: "Next post",
       noPreviousPost: "No previous post",
       noNextPost: "No newer post",
+      navPrimary: "Main navigation",
+      menuOpen: "Open menu",
+      menuClose: "Close menu",
+      escToClose: "ESC to close",
+      marqueePause: "Pause logo band",
+      marqueePlay: "Play logo band",
     },
     loading: {
       system: "ALBOT-OS · boot sequence",
@@ -59,10 +65,13 @@ export const dictionaries = {
         title: "Product thinking with production discipline.",
         description:
           "I build the API, the data model and the interface together — and I stay accountable once it runs in production.",
+        entries: "entries",
+        principlesLabel: "Engineering principles",
+        pipelinePrompt: "how I ship to production",
       },
-      blueprintTitle: "Reference architecture I design for",
+      blueprintTitle: "How I ship to production",
       blueprintDescription:
-        "An illustrative shape, not a client's topology: Nginx in front of a REST API with RBAC, integrations, Redis, monitoring and PostgreSQL.",
+        "The release flow I standardized across Xelak Technology projects, with rolling deploys and Nginx failover on Corporate Man CRM.",
       experience: {
         eyebrow: "Experience",
         title: "From data teams to full stack product delivery.",
@@ -209,6 +218,12 @@ export const dictionaries = {
       nextPost: "Articolul următor",
       noPreviousPost: "Nu există articol anterior",
       noNextPost: "Nu există articol mai nou",
+      navPrimary: "Navigare principală",
+      menuOpen: "Deschide meniul",
+      menuClose: "Închide meniul",
+      escToClose: "ESC pentru închidere",
+      marqueePause: "Oprește banda de logouri",
+      marqueePlay: "Pornește banda de logouri",
     },
     loading: {
       system: "ALBOT-OS · secvență de boot",
@@ -229,10 +244,13 @@ export const dictionaries = {
         title: "Gândire de produs, cu disciplină de producție.",
         description:
           "Construiesc împreună API-ul, modelul de date și interfața — și rămân responsabil și după ce totul rulează în producție.",
+        entries: "intrări",
+        principlesLabel: "Principii de inginerie",
+        pipelinePrompt: "cum livrez în producție",
       },
-      blueprintTitle: "Arhitectura de referință pe care o proiectez",
+      blueprintTitle: "Cum livrez în producție",
       blueprintDescription:
-        "O schemă ilustrativă, nu topologia unui client: Nginx în fața unui REST API cu RBAC, integrări, Redis, monitorizare și PostgreSQL.",
+        "Fluxul de release pe care l-am standardizat în proiectele Xelak Technology, cu rolling deploy și failover pe Nginx la Corporate Man CRM.",
       experience: {
         eyebrow: "Experiență",
         title: "De la echipele de date la livrarea de produse full stack.",

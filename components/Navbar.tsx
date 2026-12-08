@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, Power, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/components/providers/language-provider";
+import { siteVersion } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const observedSections = ["profile", "about", "experience", "featured-projects", "tech-stack", "blog-preview", "contact"];
@@ -15,17 +16,16 @@ type NavItem = {
   /** Display label in caps — rendered between `[ ]` brackets. */
   label: string;
   href: string;
-  /** Optional keyboard hint (e.g. "F2") shown as a mono accent. */
-  hotkey?: string;
   match: (pathname: string, activeSection: string) => boolean;
 };
 
 /**
  * Navbar — ALBOT-OS menu bar.
  *
- * Mimics a retro DOS-era menu bar: bracketed labels, optional hotkey hints,
- * amber phosphor underline on the active item. On mobile, the bar collapses
- * to a compact "system menu" sheet that opens from below the header.
+ * Mimics a retro DOS-era menu bar: bracketed labels and an amber phosphor
+ * underline on the active item. On mobile, the bar collapses to a compact
+ * "system menu" sheet: focus moves into it, the page behind is inert, and
+ * Escape returns focus to the toggle.
  */
 export function Navbar() {
   const pathname = usePathname();
@@ -33,6 +33,7 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState<string>("");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setMobileOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Adjust state on route change during render (instead of in an effect):
   // close the mobile sheet, and clear the active section when leaving home.
@@ -74,11 +75,18 @@ export function Navbar() {
   useEffect(() => {
     if (!isMobileOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
     };
+    // The page behind the sheet must not be reachable by keyboard or AT.
+    const background = [document.querySelector("main"), document.querySelector("footer")];
+    background.forEach((element) => element?.setAttribute("inert", ""));
     document.addEventListener("keydown", onKeyDown);
     document.body.style.overflow = "hidden";
     return () => {
+      background.forEach((element) => element?.removeAttribute("inert"));
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
@@ -92,32 +100,27 @@ export function Navbar() {
       {
         label: dictionary.common.home,
         href: "/",
-        hotkey: "F1",
         match: (path) => path === "/",
       },
       {
         label: dictionary.common.projects,
         href: "/projects",
-        hotkey: "F2",
         match: (path) => path === "/projects" || path.startsWith("/projects/"),
       },
       {
         label: dictionary.common.resume,
         href: "/resume",
-        hotkey: "F3",
         match: (path) => path === "/resume",
       },
       {
         label: dictionary.common.blog,
         href: "/blog",
-        hotkey: "F4",
         match: (path) => path === "/blog" || path.startsWith("/blog/"),
       },
       {
         label: dictionary.common.about,
         href: aboutHref,
-        match: (path, section) =>
-          path === "/" && section.length > 0 && section !== "contact" && section !== "profile",
+        match: (path, section) => path === "/" && section === "about",
       },
       {
         label: dictionary.common.contact,
@@ -143,17 +146,16 @@ export function Navbar() {
           <Link
             href="/"
             className="group inline-flex items-center gap-3"
-            aria-label="Home — ALBOT-OS"
           >
             <Logomark />
             <span className="mono flex items-baseline gap-2 text-[11px] tracking-[0.22em] uppercase">
               <span className="text-ink">ALBOT-OS</span>
-              <span aria-hidden className="text-ink-faint">v2026.05</span>
+              <span aria-hidden className="text-ink-faint">v{siteVersion}</span>
             </span>
           </Link>
 
           {/* Desktop nav — bracketed menu items */}
-          <nav className="hidden items-center gap-0.5 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-0.5 md:flex" aria-label={dictionary.common.navPrimary}>
             {navItems.map((item) => {
               const active = item.match(pathname, activeSection);
               return (
@@ -164,25 +166,17 @@ export function Navbar() {
 
           {/* Right cluster */}
           <div className="flex items-center gap-2">
-            <span
-              aria-hidden
-              title="System online"
-              className="hidden items-center gap-1.5 mono text-[10px] tracking-[0.2em] text-ink-faint uppercase md:inline-flex"
-            >
-              <Power className="h-3 w-3 text-accent-positive" />
-              <span>online</span>
-            </span>
-
             <div className="hidden md:block">
               <LanguageToggle />
             </div>
 
             <button
+              ref={toggleRef}
               type="button"
               onClick={() => setMobileOpen((value) => !value)}
               aria-expanded={isMobileOpen}
               aria-controls="mobile-menu"
-              aria-label={isMobileOpen ? "Close menu" : "Open menu"}
+              aria-label={isMobileOpen ? dictionary.common.menuClose : dictionary.common.menuOpen}
               className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-line bg-canvas/60 text-ink-soft transition-colors hover:border-accent/50 hover:text-accent md:hidden"
             >
               {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -236,14 +230,6 @@ function MenuLink({ item, active }: { item: NavItem; active: boolean }) {
       <span aria-hidden className={cn("text-ink-faint", active && "text-accent/60")}>{"["}</span>
       <span>{item.label}</span>
       <span aria-hidden className={cn("text-ink-faint", active && "text-accent/60")}>{"]"}</span>
-      {item.hotkey ? (
-        <span
-          aria-hidden
-          className="hidden text-[9px] tracking-[0.18em] text-ink-faint xl:inline"
-        >
-          {item.hotkey}
-        </span>
-      ) : null}
       {active ? (
         <span
           aria-hidden
@@ -267,10 +253,19 @@ type MobileSheetProps = {
 };
 
 function MobileSheet({ open, navItems, pathname, activeSection, onClose }: MobileSheetProps) {
+  const { dictionary } = useI18n();
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+
+  // Move focus into the sheet when it opens.
+  useEffect(() => {
+    if (open) firstLinkRef.current?.focus();
+  }, [open]);
+
   return (
     <div
       id="mobile-menu"
       data-open={open}
+      inert={!open}
       className={cn(
         "fixed inset-x-0 top-14 bottom-0 z-40 md:hidden",
         "transition-[opacity,visibility] duration-200",
@@ -286,23 +281,24 @@ function MobileSheet({ open, navItems, pathname, activeSection, onClose }: Mobil
 
       <nav
         className="relative mx-4 mt-4 rounded-md border border-line bg-elevated/95 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]"
-        aria-label="Mobile primary"
+        aria-label={dictionary.common.navPrimary}
       >
         <div className="flex items-center justify-between border-b border-line-subtle bg-canvas/60 px-3 py-2">
           <span className="mono text-[10px] tracking-[0.22em] text-ink-mono uppercase">
             albot-os · menu
           </span>
           <span className="mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
-            ESC to close
+            {dictionary.common.escToClose}
           </span>
         </div>
 
         <ul className="flex flex-col p-2">
-          {navItems.map((item) => {
+          {navItems.map((item, index) => {
             const active = item.match(pathname, activeSection);
             return (
               <li key={item.label}>
                 <Link
+                  ref={index === 0 ? firstLinkRef : undefined}
                   href={item.href}
                   onClick={onClose}
                   className={cn(
@@ -330,11 +326,7 @@ function MobileSheet({ open, navItems, pathname, activeSection, onClose }: Mobil
           })}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-line-subtle bg-canvas/55 px-3 py-3">
-          <span className="mono inline-flex items-center gap-1.5 text-[10px] tracking-[0.2em] text-ink-faint uppercase">
-            <Power className="h-3 w-3 text-accent-positive" />
-            online
-          </span>
+        <div className="flex items-center justify-end border-t border-line-subtle bg-canvas/55 px-3 py-3">
           <LanguageToggle />
         </div>
       </nav>

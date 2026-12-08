@@ -42,3 +42,42 @@ export const architectureCopy = {
     ro: "Arhitectură de referință ilustrativă: Nginx în fața unui REST API cu autentificare și RBAC, integrări de plăți și contabilitate, cache Redis, monitorizare cu Grafana și Loki și PostgreSQL.",
   } satisfies L10n,
 };
+
+/**
+ * Release pipeline shown in the About section ("how I ship to production").
+ * Every step is a CV fact: standardized at Xelak Technology (review, CI/CD,
+ * staging, monitoring) and on Corporate Man CRM (rolling deploys, failover).
+ */
+export type PipelineStep = {
+  id: string;
+  title: L10n;
+  meta: Text;
+};
+
+export const releasePipeline: PipelineStep[] = [
+  {
+    id: "review",
+    title: { en: "Code review & clean-code standards", ro: "Code review și standarde de clean code" },
+    meta: { en: "team of 5 · Xelak Technology", ro: "echipă de 5 · Xelak Technology" },
+  },
+  {
+    id: "ci",
+    title: { en: "CI/CD pipelines", ro: "Pipeline-uri CI/CD" },
+    meta: "GitHub Actions · GitLab CI · Docker → VPS → Nginx",
+  },
+  {
+    id: "staging",
+    title: { en: "Staging that mirrors production", ro: "Staging identic cu producția" },
+    meta: { en: "Xelak Technology projects", ro: "proiectele Xelak Technology" },
+  },
+  {
+    id: "deploy",
+    title: { en: "Rolling deploy, one server at a time", ro: "Rolling deploy, câte un server odată" },
+    meta: { en: "Nginx failover · port switching", ro: "failover pe Nginx · comutare de porturi" },
+  },
+  {
+    id: "observe",
+    title: { en: "Monitor & alert", ro: "Monitorizare și alerte" },
+    meta: { en: "Grafana · Prometheus · Loki · Healthchecks.io · live alerts", ro: "Grafana · Prometheus · Loki · Healthchecks.io · alerte live" },
+  },
+];

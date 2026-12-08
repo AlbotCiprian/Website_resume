@@ -1,13 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { motion } from "framer-motion";
 
-import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { TerminalWindow } from "@/components/system/TerminalWindow";
 import { Container } from "@/components/Container";
+import { useI18n } from "@/components/providers/language-provider";
+import { releasePipeline } from "@/content/architecture";
+import { pick } from "@/content/l10n";
 import { fadeUp, revealOnScroll, staggerContainer } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 
 type WhyChooseItem = {
   id: string;
@@ -28,17 +28,12 @@ type AboutTerminalSectionProps = {
 /**
  * AboutTerminalSection — `./whoami` retro terminal panel.
  *
- * Replaces the previous accordion + diagram split with a single, more
- * editorial composition that fits the ALBOT-OS direction:
- *
- *   - Section command title rendered as `// 02 — ./whoami`.
- *   - Left: a TerminalWindow listing principles as `man`-page entries.
- *     Selecting an entry highlights it and shows the long-form outcome in
- *     a dedicated detail pane below. Feels like a retro IDE doc viewer.
- *   - Right: a second TerminalWindow titled `system.blueprint.svg`
- *     wrapping the existing ArchitectureDiagram (kept as a meaningful
- *     visual rather than ornament).
- *   - A bottom command rail with mono prompt nudges the user onward.
+ *   - Left: `man principles` — every principle is visible at once (title,
+ *     description, outcome). No selection widget: nothing is hidden behind
+ *     a click, and there is no fake keyboard affordance.
+ *   - Right: `release.pipeline` — how Ciprian ships to production, step by
+ *     step, from CV facts (content/architecture.ts). It replaces a second
+ *     copy of the hero diagram that was still on the pre-ALBOT palette.
  */
 export function AboutTerminalSection({
   whyChooseItems,
@@ -48,9 +43,7 @@ export function AboutTerminalSection({
   blueprintTitle,
   blueprintDescription,
 }: AboutTerminalSectionProps) {
-  const reducedMotion = useReducedMotion();
-  const [activeId, setActiveId] = useState<string>(whyChooseItems[0]?.id ?? "");
-  const active = whyChooseItems.find((item) => item.id === activeId) ?? whyChooseItems[0];
+  const { dictionary, locale } = useI18n();
 
   return (
     <section id="about" className="relative py-20 md:py-28">
@@ -91,111 +84,71 @@ export function AboutTerminalSection({
           {...revealOnScroll}
           className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8"
         >
-          {/* Left — principles list (`man principles`) */}
+          {/* Left — principles (`man principles`), all visible */}
           <motion.div variants={fadeUp}>
             <TerminalWindow
               title="albot-os ~ man principles"
               badge="DOCS"
               badgeTone="amber"
-              promptText="> arrows to navigate · enter to select"
+              promptText={`> ${whyChooseItems.length} ${dictionary.home.why.entries}`}
               bodyClassName="p-0 md:p-0"
             >
-              <ul role="listbox" aria-label="Engineering principles" className="divide-y divide-line-subtle">
-                {whyChooseItems.map((item, index) => {
-                  const isActive = item.id === activeId;
-                  return (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={isActive}
-                        onClick={() => setActiveId(item.id)}
-                        className={cn(
-                          "group flex w-full items-start gap-4 px-4 py-4 text-left transition-colors md:px-5 md:py-5",
-                          isActive
-                            ? "bg-accent-soft text-ink"
-                            : "text-ink-soft hover:bg-bezel/30 hover:text-ink",
-                        )}
-                      >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "mono mt-0.5 inline-flex w-12 shrink-0 items-center gap-1 text-[10.5px] tracking-[0.18em] uppercase",
-                            isActive ? "text-accent" : "text-ink-faint",
-                          )}
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                          <span>/</span>
-                        </span>
-
-                        <span className="flex-1">
-                          <span
-                            className={cn(
-                              "block text-[15px] font-medium md:text-[16px]",
-                              isActive && "term-glow",
-                            )}
-                          >
-                            {item.title}
-                          </span>
-                          <span className="mt-1 block text-[13px] leading-6 text-ink-soft">
-                            {item.description}
-                          </span>
-                        </span>
-
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "mono mt-1 text-[10px] tracking-[0.2em] uppercase",
-                            isActive ? "text-accent" : "text-ink-faint opacity-0 group-hover:opacity-100",
-                          )}
-                        >
-                          {isActive ? "● open" : "→"}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
+              <ul aria-label={dictionary.home.why.principlesLabel} className="divide-y divide-line-subtle">
+                {whyChooseItems.map((item, index) => (
+                  <li key={item.id} className="flex items-start gap-4 px-4 py-4 md:px-5 md:py-5">
+                    <span
+                      aria-hidden
+                      className="mono mt-0.5 inline-flex w-10 shrink-0 items-center gap-1 text-[10.5px] tracking-[0.18em] text-accent uppercase"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                      <span>/</span>
+                    </span>
+                    <div className="flex-1">
+                      <h3 className="text-[15px] font-medium text-ink md:text-[16px]">{item.title}</h3>
+                      <p className="mt-1 text-[13.5px] leading-6 text-ink-soft">{item.description}</p>
+                      <p className="mono mt-2 text-[12.5px] leading-5 text-accent-positive">
+                        <span aria-hidden>→ </span>
+                        {item.outcome}
+                      </p>
+                    </div>
+                  </li>
+                ))}
               </ul>
-
-              {/* Detail pane — outcome of the selected principle */}
-              {active ? (
-                <motion.div
-                  key={active.id}
-                  initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  className="border-t border-line bg-canvas/55 px-5 py-4"
-                >
-                  <span className="mono flex items-center gap-2 text-[10px] tracking-[0.2em] text-ink-faint uppercase">
-                    <span aria-hidden className="h-1 w-1 rounded-full bg-accent-positive shadow-[0_0_6px_rgba(123,181,110,0.55)]" />
-                    output · outcome
-                  </span>
-                  <p className="mono mt-2 text-[13.5px] leading-6 text-accent-positive term-glow-green">
-                    {active.outcome}
-                  </p>
-                </motion.div>
-              ) : null}
             </TerminalWindow>
           </motion.div>
 
-          {/* Right — system blueprint diagram */}
+          {/* Right — release pipeline */}
           <motion.div variants={fadeUp}>
             <TerminalWindow
-              title="albot-os ~ reference.blueprint.svg"
-              badge="REFERENCE"
+              title="albot-os ~ release.pipeline"
+              badge="CI/CD"
               badgeTone="cyan"
-              promptText="> visual architecture map"
-              bodyClassName="p-3 md:p-4"
+              promptText={`> ${dictionary.home.why.pipelinePrompt}`}
+              bodyClassName="p-4 md:p-5"
             >
-              <ArchitectureDiagram
-                enableParallax={!reducedMotion}
-                className="rounded-md border border-line-subtle"
-              />
-              <div className="mt-4 flex flex-col gap-2 px-1">
+              <ol className="relative space-y-1">
+                {/* Rail joining the steps */}
+                <span aria-hidden className="absolute top-3 bottom-3 left-[13px] w-px bg-linear-to-b from-accent/60 via-accent/25 to-accent-positive/50" />
+                {releasePipeline.map((step, index) => (
+                  <li key={step.id} className="relative flex items-start gap-4 py-2.5">
+                    <span
+                      aria-hidden
+                      className="mono relative z-10 grid h-7 w-7 shrink-0 place-items-center rounded-sm border border-accent/45 bg-canvas text-[10.5px] text-accent"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 flex-1 pt-0.5">
+                      <p className="text-[14.5px] font-medium text-ink">{pick(step.title, locale)}</p>
+                      <p className="mono mt-1 text-[11.5px] leading-5 tracking-[0.02em] text-ink-mono">
+                        {pick(step.meta, locale)}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-4 flex flex-col gap-2 border-t border-line-subtle px-1 pt-4">
                 <h3 className="text-[16px] font-medium text-ink">{blueprintTitle}</h3>
-                <p className="text-[13.5px] leading-6 text-ink-soft">
-                  {blueprintDescription}
-                </p>
+                <p className="text-[13.5px] leading-6 text-ink-soft">{blueprintDescription}</p>
               </div>
             </TerminalWindow>
           </motion.div>
@@ -210,7 +163,9 @@ export function AboutTerminalSection({
           <span className="text-ink-mono">$</span>
           <span>cat principles.log</span>
           <span aria-hidden className="hairline flex-1" />
-          <span className="text-ink-mono">{whyChooseItems.length} entries</span>
+          <span className="text-ink-mono">
+            {whyChooseItems.length} {dictionary.home.why.entries}
+          </span>
         </motion.div>
       </Container>
     </section>

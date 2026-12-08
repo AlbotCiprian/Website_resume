@@ -31,7 +31,8 @@
   /* Text — warm phosphor cream on cool graphite (classic CRT) */
   --ink: #f0e9d2;
   --ink-soft: #c6b896;
-  --ink-faint: #807559;
+  /* #93886a: ≥4.5:1 on canvas/elevated/marquee chips (was #807559, 3.8–4.3:1). */
+  --ink-faint: #93886a;
   --ink-mono: #d6c590;
 
   /* Accents — used sparingly, with discipline */
@@ -404,7 +405,11 @@ pre code {
   animation-direction: reverse;
 }
 
-.marquee-viewport:hover .marquee-track {
+/* Pause on hover, on keyboard focus inside the band, or via the button
+   (WCAG 2.2.2 Pause, Stop, Hide). */
+.marquee-viewport:hover .marquee-track,
+.marquee-viewport:focus-within .marquee-track,
+.marquee-track.is-paused {
   animation-play-state: paused;
 }
 
@@ -415,6 +420,9 @@ pre code {
   }
   .marquee-viewport {
     overflow-x: auto;
+  }
+  .marquee-copy {
+    display: none;
   }
 }
 

@@ -1,7 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo } from "react";
+import { useReducedMotion } from "framer-motion";
+import { Pause, Play } from "lucide-react";
+import { useState } from "react";
+
+import { useI18n } from "@/components/providers/language-provider";
 
 import { clients } from "@/content/clients";
 import type { MarqueeLogo } from "@/content/types";
@@ -68,7 +72,7 @@ function LogoChip({ item, variant }: { item: MarqueeLogo; variant: ChipVariant }
       {item.tag ? (
         <span
           className={cn(
-            "mono mt-1 text-[8.5px] tracking-[0.22em] uppercase",
+            "mono mt-1 text-[10px] tracking-[0.2em] uppercase",
             variant === "dark" ? "text-ink-faint" : "text-neutral-500",
           )}
         >
@@ -117,8 +121,9 @@ export function CompanyLogosMarquee({
   variant = "light",
   className,
 }: CompanyLogosMarqueeProps) {
-  // Two copies of the sequence make the loop seamless.
-  const sequence = useMemo(() => [...items, ...items], [items]);
+  const { dictionary } = useI18n();
+  const reducedMotion = useReducedMotion();
+  const [paused, setPaused] = useState(false);
 
   return (
     <section
@@ -141,17 +146,40 @@ export function CompanyLogosMarquee({
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent-positive shadow-[0_0_6px_rgba(123,181,110,0.55)]" />
             {items.length}
           </span>
+          {!reducedMotion ? (
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              aria-pressed={paused}
+              aria-label={paused ? dictionary.common.marqueePlay : dictionary.common.marqueePause}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-line bg-canvas/60 text-ink-soft transition-colors hover:border-accent/50 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
+            >
+              {paused ? <Play className="h-3 w-3" aria-hidden /> : <Pause className="h-3 w-3" aria-hidden />}
+            </button>
+          ) : null}
         </div>
 
         {/* Marquee viewport */}
-        <div className="marquee-viewport relative w-full overflow-hidden">
+        <div
+          className="marquee-viewport relative w-full overflow-hidden"
+          // Static, scrollable strip under reduced motion: make it reachable by keyboard.
+          {...(reducedMotion ? { tabIndex: 0, role: "region", "aria-label": title } : {})}
+        >
           <div
-            className={cn("marquee-track flex w-max items-center", reverse && "is-reverse")}
+            className={cn("marquee-track flex w-max items-center", reverse && "is-reverse", paused && "is-paused")}
             style={{ ["--marquee-duration" as string]: `${durationSeconds}s` }}
           >
-            {sequence.map((item, index) => (
-              <LogoChip key={`${item.name}-${index}`} item={item} variant={variant} />
-            ))}
+            {/* Two copies make the loop seamless; the second one is visual only. */}
+            <div className="flex items-center">
+              {items.map((item) => (
+                <LogoChip key={item.name} item={item} variant={variant} />
+              ))}
+            </div>
+            <div className="marquee-copy flex items-center" aria-hidden inert>
+              {items.map((item) => (
+                <LogoChip key={`${item.name}-copy`} item={item} variant={variant} />
+              ))}
+            </div>
           </div>
         </div>
       </div>
