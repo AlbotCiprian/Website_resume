@@ -18,8 +18,6 @@ premium, dark, credibil la nivel de inginer senior.
 - **React 19**
 - **Tailwind CSS v4** (+ `@tailwindcss/postcss`)
 - **Framer Motion** — animații de interfață
-- **Three.js** (`@react-three/fiber` + `@react-three/drei`) — dependențe încă instalate,
-  dar fundalul 3D nu mai e folosit din redesign-ul ALBOT-OS (componenta a fost ștearsă)
 - **MDX** pentru blog: `@next/mdx` + `next-mdx-remote/rsc`, `remark-gfm`,
   `rehype-pretty-code`, `gray-matter`, `reading-time`
 - Componente UI stil **shadcn** + `lucide-react`, `next-themes` (dark/light)

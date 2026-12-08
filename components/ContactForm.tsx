@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2, Send } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { toast } from "sonner";
 
 import type { Dictionary } from "@/lib/i18n";
@@ -73,6 +73,47 @@ function loadRecaptchaScript({
   document.head.appendChild(script);
 }
 
+/**
+ * Loads reCAPTCHA once, on demand. The script is ~360 KB transfer / ~860 KB
+ * JS and sets a third-party cookie, so it is only requested when the visitor
+ * starts using the form (first focus) — or at submit time at the latest.
+ */
+let recaptchaPromise: Promise<void> | null = null;
+
+function loadRecaptchaOnce(): Promise<void> {
+  if (!recaptchaSiteKey || typeof window === "undefined") {
+    return Promise.resolve();
+  }
+  if (!recaptchaPromise) {
+    recaptchaPromise = new Promise<void>((resolve, reject) => {
+      loadRecaptchaScript({
+        onLoad: () => resolve(),
+        onError: () => {
+          recaptchaPromise = null;
+          reject(new Error("recaptcha-blocked"));
+        },
+      });
+    });
+  }
+  return recaptchaPromise;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const id = window.setTimeout(() => reject(new Error("timeout")), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(id);
+        resolve(value);
+      },
+      (error) => {
+        window.clearTimeout(id);
+        reject(error);
+      },
+    );
+  });
+}
+
 async function createRecaptchaToken({
   scriptBlocked,
   dictionary,
@@ -132,39 +173,31 @@ export function ContactForm() {
   const [form, setForm] = useState<FormState>(initialState);
   const [isSubmitting, setSubmitting] = useState(false);
   const [recaptchaScriptBlocked, setRecaptchaScriptBlocked] = useState(false);
-  const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
+
+  // First interaction with the form starts loading reCAPTCHA in the background.
+  const warmUpRecaptcha = useCallback(() => {
+    loadRecaptchaOnce().catch(() => setRecaptchaScriptBlocked(true));
+  }, []);
 
   const nameId = useId();
   const emailId = useId();
   const messageId = useId();
-
-  useEffect(() => {
-    loadRecaptchaScript({
-      onLoad: () => {
-        setRecaptchaLoaded(true);
-        setRecaptchaScriptBlocked(false);
-      },
-      onError: () => {
-        setRecaptchaScriptBlocked(true);
-      },
-    });
-
-    const timeout = window.setTimeout(() => {
-      if (!window.grecaptcha) {
-        setRecaptchaScriptBlocked(true);
-      }
-    }, 4500);
-
-    return () => window.clearTimeout(timeout);
-  }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
 
     try {
+      let scriptBlocked = recaptchaScriptBlocked;
+      try {
+        await withTimeout(loadRecaptchaOnce(), 6000);
+      } catch {
+        scriptBlocked = true;
+        setRecaptchaScriptBlocked(true);
+      }
+
       const recaptchaToken = await createRecaptchaToken({
-        scriptBlocked: recaptchaScriptBlocked || (!recaptchaLoaded && !window.grecaptcha),
+        scriptBlocked,
         dictionary,
       });
 
@@ -190,7 +223,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} onFocus={warmUpRecaptcha} className="space-y-5" noValidate>
       <div className="grid gap-5 md:grid-cols-2">
         <Field
           id={nameId}
