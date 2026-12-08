@@ -18,8 +18,8 @@ premium, dark, credibil la nivel de inginer senior.
 - **React 19**
 - **Tailwind CSS v4** (+ `@tailwindcss/postcss`)
 - **Framer Motion** — animații de interfață
-- **Three.js** via `@react-three/fiber` + `@react-three/drei` — fundal 3D
-  (import dinamic, SSR dezactivat; se dezactivează pe mobil și la `prefers-reduced-motion`)
+- **Three.js** (`@react-three/fiber` + `@react-three/drei`) — dependențe încă instalate,
+  dar fundalul 3D nu mai e folosit din redesign-ul ALBOT-OS (componenta a fost ștearsă)
 - **MDX** pentru blog: `@next/mdx` + `next-mdx-remote/rsc`, `remark-gfm`,
   `rehype-pretty-code`, `gray-matter`, `reading-time`
 - Componente UI stil **shadcn** + `lucide-react`, `next-themes` (dark/light)
@@ -34,14 +34,18 @@ premium, dark, credibil la nivel de inginer senior.
   - pagini: `/` (one-page), `/projects`, `/resume`, `/blog`, `/blog/[slug]`
 - `components/` — UI reutilizabil și secțiuni
   - `components/system/` — componentele temei retro (terminal, CRT overlay, boot sequence,
-    status panel, architecture canvas)
+    architecture canvas — diagramă de **referință**, nu un sistem live)
   - `components/ui/` — primitive stil shadcn (button, card, input, badge, accordion…)
-- `content/` — **sursa de adevăr** pentru conținut. Editează AICI datele, nu în componente:
-  - `profile.ts` — date personale, titlu, about, skills, social links
-  - `experience.ts` — experiență profesională / timeline
-  - `projects.ts` — proiectele din portofoliu
-  - `blog/*.mdx` — articole de blog
-- `lib/` — `mdx.ts` (loader MDX), `seo.ts` (metadata, JSON-LD), `github.ts` (normalizare
+- `content/` — **sursa de adevăr** pentru conținut, sincronizată 1:1 cu
+  `docs/CV_SOURCE_OF_TRUTH.md`. Editează AICI datele (EN + RO prin `L10n`), nu în componente:
+  - `profile.ts` — identitate, headline, about (textul CV), principii, limbi, educație, CV
+  - `experience.ts` — cele 9 roluri din CV (titlu/firmă/date verificate de `check:cv`)
+  - `projects.ts` — proiecte + câmpuri pentru studiile de caz `/projects/[slug]`
+  - `skills.ts`, `metrics.ts`, `architecture.ts`, `clients.ts`, `tech-partners.ts`
+  - `l10n.ts` (tipul `L10n`, formatarea datelor), `types.ts`; `blog/*.mdx` — articole
+  - Fișierele din `content/` folosesc doar `import type` (scriptul `check:cv` le încarcă cu Node)
+  - `lib/content.ts` — adaptoare care localizează datele pentru componente
+- `lib/` — `mdx.ts` (loader MDX), `seo.ts` (metadata, JSON-LD generate din `content/`), `github.ts` (normalizare
   feed), `i18n.ts` / `i18n-server.ts` (traduceri), `motion.ts`, `utils.ts`
 - `public/` — imagini și CV: `public/resume/Albot-Ciprian-CV.pdf`
 
@@ -72,6 +76,8 @@ npm install       # instalare dependențe
 npm run dev       # server de development (http://localhost:3000)
 npm run build     # build de producție
 npm run lint      # ESLint
+npm run typecheck # tsc --noEmit
+npm run check:cv  # site ↔ CV: roluri/date, afirmații interzise, paritate EN/RO, diacritice
 npm run start     # rulează build-ul de producție
 ```
 
@@ -80,10 +86,12 @@ npm run start     # rulează build-ul de producție
 - **TypeScript strict** — fără `any` nejustificat; păstrează tipurile existente.
 - **Conținut vs. cod**: modifică texte/date în `content/`, nu hardcoda în componente.
 - **Bilingv**: orice text nou din UI primește variantă EN și RO.
+- **Doar fapte din CV**: orice rol, dată, proiect, tehnologie sau cifră trebuie să existe în
+  `docs/CV_SOURCE_OF_TRUTH.md`. Fără metrici inventate (uptime, RPS, „systems shipped”).
 - **Accesibilitate & performanță**: respectă `prefers-reduced-motion`; efectele grele
-  (Three.js) rămân opționale și dezactivate pe mobil.
-- **Verificare**: rulează `npm run lint` și `npm run build` înainte de a considera o
-  schimbare gata — ambele trebuie să treacă.
+  rămân opționale și dezactivate pe mobil.
+- **Verificare**: rulează `npm run lint`, `npm run typecheck`, `npm run check:cv` și
+  `npm run build` înainte de a considera o schimbare gata — toate trebuie să treacă.
 - **Stil de cod**: potrivește codul existent (denumiri, structură, densitatea comentariilor).
 - **Git**: nu comite `.env.local` și nu comite/push decât la cererea explicită a userului.
 
