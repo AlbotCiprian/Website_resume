@@ -3,6 +3,9 @@
 import { useReducedMotion } from "framer-motion";
 import { useId, useMemo } from "react";
 
+import { useI18n } from "@/components/providers/language-provider";
+import { architectureCopy, architectureNodes, type ArchitectureNodeId } from "@/content/architecture";
+import { pick } from "@/content/l10n";
 import { cn } from "@/lib/utils";
 
 import { SystemNode, type SystemNodeTone } from "./SystemNode";
@@ -18,12 +21,11 @@ import { SystemNode, type SystemNodeTone } from "./SystemNode";
 const VIEW_W = 1000;
 const VIEW_H = 700;
 
-type NodeId = "edge" | "api" | "auth" | "billing" | "queue" | "workers" | "db";
+type NodeId = ArchitectureNodeId;
 
+/** Layout only — labels and details come from `content/architecture.ts`. */
 type Node = {
   id: NodeId;
-  label: string;
-  meta: string;
   tone: SystemNodeTone;
   live?: boolean;
   /** Position of node center, in viewBox units. */
@@ -32,13 +34,13 @@ type Node = {
 };
 
 const NODES: Node[] = [
-  { id: "edge", label: "Edge / CDN", meta: "TLS · cache", tone: "default", x: 140, y: 80 },
-  { id: "api", label: "API Gateway", meta: "v2.4 · 1.2k rps", tone: "accent", live: true, x: 500, y: 110 },
-  { id: "auth", label: "Auth Service", meta: "OAuth · JWT", tone: "default", x: 200, y: 280 },
-  { id: "billing", label: "Billing", meta: "idempotent", tone: "warm", x: 800, y: 280 },
-  { id: "queue", label: "Queue", meta: "BullMQ · DLQ", tone: "default", x: 280, y: 470 },
-  { id: "workers", label: "Workers", meta: "8 replicas", tone: "default", x: 720, y: 470 },
-  { id: "db", label: "PostgreSQL Cluster", meta: "primary + 2 replicas", tone: "positive", live: true, x: 500, y: 620 },
+  { id: "edge", tone: "default", x: 140, y: 80 },
+  { id: "api", tone: "accent", live: true, x: 500, y: 110 },
+  { id: "auth", tone: "default", x: 200, y: 280 },
+  { id: "integrations", tone: "warm", x: 800, y: 280 },
+  { id: "cache", tone: "default", x: 280, y: 470 },
+  { id: "monitoring", tone: "default", x: 720, y: 470 },
+  { id: "db", tone: "positive", live: true, x: 500, y: 620 },
 ];
 
 type Link = {
@@ -57,12 +59,12 @@ type Link = {
 const LINKS: Link[] = [
   { from: "edge", to: "api", d: "M 160 80 C 280 80, 380 100, 480 110", duration: 3.6, delay: 0.2 },
   { from: "api", to: "auth", d: "M 480 120 C 380 180, 280 220, 220 270", duration: 3.0, delay: 0.4, tone: "accent" },
-  { from: "api", to: "billing", d: "M 520 120 C 620 180, 720 220, 780 270", duration: 3.2, delay: 1.1, tone: "warm" },
-  { from: "auth", to: "queue", d: "M 215 295 C 230 360, 250 410, 270 455", duration: 2.8, delay: 1.6 },
-  { from: "billing", to: "workers", d: "M 785 295 C 770 360, 750 410, 730 455", duration: 2.9, delay: 0.8, tone: "warm" },
-  { from: "queue", to: "workers", d: "M 320 470 C 420 470, 540 470, 680 470", duration: 2.4, delay: 2.0 },
-  { from: "queue", to: "db", d: "M 295 490 C 330 540, 400 590, 480 615", duration: 3.0, delay: 1.4, tone: "positive" },
-  { from: "workers", to: "db", d: "M 705 490 C 670 540, 600 590, 520 615", duration: 3.1, delay: 0.0, tone: "positive" },
+  { from: "api", to: "integrations", d: "M 520 120 C 620 180, 720 220, 780 270", duration: 3.2, delay: 1.1, tone: "warm" },
+  { from: "auth", to: "cache", d: "M 215 295 C 230 360, 250 410, 270 455", duration: 2.8, delay: 1.6 },
+  { from: "integrations", to: "monitoring", d: "M 785 295 C 770 360, 750 410, 730 455", duration: 2.9, delay: 0.8, tone: "warm" },
+  { from: "cache", to: "monitoring", d: "M 320 470 C 420 470, 540 470, 680 470", duration: 2.4, delay: 2.0 },
+  { from: "cache", to: "db", d: "M 295 490 C 330 540, 400 590, 480 615", duration: 3.0, delay: 1.4, tone: "positive" },
+  { from: "monitoring", to: "db", d: "M 705 490 C 670 540, 600 590, 520 615", duration: 3.1, delay: 0.0, tone: "positive" },
 ];
 
 // Retro CRT palette — amber is the primary accent, green is positive,
@@ -90,9 +92,11 @@ type ArchitectureCanvasProps = {
 /**
  * ArchitectureCanvas — hero centerpiece.
  *
- * Renders a blueprint grid, six interconnected system nodes, and animated
- * data packets that travel along the connection paths. Designed to read as
- * "live backend system" rather than decorative artwork.
+ * Renders a blueprint grid, seven interconnected system nodes, and animated
+ * data packets that travel along the connection paths. It is an ILLUSTRATIVE
+ * reference architecture (the shape of system Ciprian designs for), labelled
+ * as such — not a live system and not a client's topology. Node text comes
+ * from `content/architecture.ts` and carries no unsourced figures.
  *
  * Performance characteristics:
  *   - Pure SVG + HTML absolute layer; no canvas, no three.js.
@@ -102,6 +106,7 @@ type ArchitectureCanvasProps = {
  */
 export function ArchitectureCanvas({ className, animated = true }: ArchitectureCanvasProps) {
   const reducedMotion = useReducedMotion();
+  const { locale } = useI18n();
   const renderPackets = animated && !reducedMotion;
 
   // Stable per-instance id prefix so multiple canvases can coexist without
@@ -142,7 +147,7 @@ export function ArchitectureCanvas({ className, animated = true }: ArchitectureC
         preserveAspectRatio="xMidYMid meet"
         className="absolute inset-0 h-full w-full"
         role="img"
-        aria-label="Backend system architecture diagram showing API gateway, auth, billing, queue, workers and PostgreSQL cluster connected by data flow paths"
+        aria-label={pick(architectureCopy.aria, locale)}
       >
         <defs>
           <linearGradient id={`grid-fade-${uid}`} x1="0" x2="0" y1="0" y2="1">
@@ -247,22 +252,20 @@ export function ArchitectureCanvas({ className, animated = true }: ArchitectureC
             className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${(node.x / VIEW_W) * 100}%`, top: `${(node.y / VIEW_H) * 100}%` }}
           >
-            <SystemNode label={node.label} meta={node.meta} tone={node.tone} live={node.live} />
+            <SystemNode
+              label={pick(architectureNodes[node.id].label, locale)}
+              meta={pick(architectureNodes[node.id].meta, locale)}
+              tone={node.tone}
+              live={node.live}
+            />
           </div>
         ))}
       </div>
 
-      {/* Bottom-right mono badge — build/version detail */}
-      <div className="pointer-events-none absolute right-4 bottom-3 flex items-center gap-2 mono text-[10px] tracking-[0.16em] text-ink-faint uppercase">
-        <span>v2026.05</span>
-        <span aria-hidden className="h-1 w-1 rounded-full bg-ink-faint" />
-        <span>build a4f9c2</span>
-      </div>
-
-      {/* Top-left mono badge — region/run id */}
+      {/* Top-left mono badge — marks the diagram as a reference, not a live system */}
       <div className="pointer-events-none absolute top-3 left-4 flex items-center gap-2 mono text-[10px] tracking-[0.16em] text-ink-faint uppercase">
         <span aria-hidden className="h-1 w-1 rounded-full bg-accent shadow-[0_0_6px_rgba(232,163,61,0.6)]" />
-        <span>arch.live</span>
+        <span>{pick(architectureCopy.badge, locale)}</span>
       </div>
     </div>
   );

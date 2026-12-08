@@ -181,8 +181,8 @@ export function AboutTerminalSection({
           {/* Right — system blueprint diagram */}
           <motion.div variants={fadeUp}>
             <TerminalWindow
-              title="albot-os ~ system.blueprint.svg"
-              badge="RENDER"
+              title="albot-os ~ reference.blueprint.svg"
+              badge="REFERENCE"
               badgeTone="cyan"
               promptText="> visual architecture map"
               bodyClassName="p-3 md:p-4"

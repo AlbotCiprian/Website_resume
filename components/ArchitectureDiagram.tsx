@@ -2,31 +2,34 @@
 
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
+import { useI18n } from "@/components/providers/language-provider";
+import { architectureCopy, architectureNodes, type ArchitectureNodeId } from "@/content/architecture";
+import { pick } from "@/content/l10n";
 import { cn } from "@/lib/utils";
 
+/** Layout only — labels come from `content/architecture.ts` (reference architecture). */
 type DiagramNode = {
-  id: string;
-  label: string;
+  id: ArchitectureNodeId;
   x: number;
   y: number;
 };
 
 const nodes: DiagramNode[] = [
-  { id: "api", label: "API Gateway", x: 16, y: 18 },
-  { id: "auth", label: "Auth Service", x: 49, y: 18 },
-  { id: "billing", label: "Billing", x: 80, y: 18 },
-  { id: "queue", label: "Queue", x: 25, y: 53 },
-  { id: "workers", label: "Workers", x: 57, y: 53 },
-  { id: "db", label: "PostgreSQL Cluster", x: 49, y: 82 },
+  { id: "api", x: 16, y: 18 },
+  { id: "auth", x: 49, y: 18 },
+  { id: "integrations", x: 80, y: 18 },
+  { id: "cache", x: 25, y: 53 },
+  { id: "monitoring", x: 57, y: 53 },
+  { id: "db", x: 49, y: 82 },
 ];
 
 const links = [
   { from: "api", to: "auth", tone: "cyan" },
-  { from: "auth", to: "billing", tone: "blue" },
-  { from: "api", to: "queue", tone: "teal" },
-  { from: "auth", to: "workers", tone: "teal" },
-  { from: "queue", to: "db", tone: "blue" },
-  { from: "workers", to: "db", tone: "blue" },
+  { from: "auth", to: "integrations", tone: "blue" },
+  { from: "api", to: "cache", tone: "teal" },
+  { from: "auth", to: "monitoring", tone: "teal" },
+  { from: "cache", to: "db", tone: "blue" },
+  { from: "monitoring", to: "db", tone: "blue" },
 ] as const;
 
 function getNodePosition(id: string) {
@@ -52,6 +55,7 @@ type ArchitectureDiagramProps = {
 
 export function ArchitectureDiagram({ className, enableParallax = true }: ArchitectureDiagramProps) {
   const reducedMotion = useReducedMotion();
+  const { locale } = useI18n();
   const canParallax = enableParallax && !reducedMotion;
 
   const x = useMotionValue(0);
@@ -105,7 +109,12 @@ export function ArchitectureDiagram({ className, enableParallax = true }: Archit
         className,
       )}
     >
-      <motion.svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full">
+      <motion.svg
+        viewBox="0 0 100 100"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        role="img"
+        aria-label={pick(architectureCopy.aria, locale)}
+      >
         {links.map((link, index) => {
           const from = getNodePosition(link.from);
           const to = getNodePosition(link.to);
@@ -165,7 +174,7 @@ export function ArchitectureDiagram({ className, enableParallax = true }: Archit
             top: `${node.y}%`,
           }}
         >
-          {node.label}
+          {pick(architectureNodes[node.id].label, locale)}
         </motion.div>
       ))}
     </motion.div>

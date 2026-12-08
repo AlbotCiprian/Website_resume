@@ -1,27 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useMemo } from "react";
 
+import { useI18n } from "@/components/providers/language-provider";
+import { metrics as metricEntries } from "@/content/metrics";
+import { localizeMetrics, type Metric } from "@/lib/content";
 import { fadeUp, revealOnScroll, staggerContainer } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-type Metric = {
-  /** Big mono number, e.g. "99.97%". */
-  value: string;
-  /** Short uppercase label. */
-  label: string;
-  /** Optional sub-meta, single mono line. */
-  meta?: string;
-};
-
-const DEFAULT_METRICS: Metric[] = [
-  { value: "4+", label: "Years in production", meta: "Banking · SaaS · Data" },
-  { value: "12+", label: "Systems shipped", meta: "API · pipelines · platforms" },
-  { value: "99.97%", label: "Uptime maintained", meta: "Critical banking workloads" },
-  { value: "4", label: "Languages spoken", meta: "RO · EN · RU · FR" },
-];
-
 type ReliabilityMetricsProps = {
+  /** Defaults to the CV-derived figures in `content/metrics.ts`. */
   metrics?: Metric[];
   className?: string;
 };
@@ -33,7 +22,10 @@ type ReliabilityMetricsProps = {
  * numbers are rendered in mono with tabular figures so the strip stays
  * pixel-aligned regardless of locale.
  */
-export function ReliabilityMetrics({ metrics = DEFAULT_METRICS, className }: ReliabilityMetricsProps) {
+export function ReliabilityMetrics({ metrics: metricsProp, className }: ReliabilityMetricsProps) {
+  const { locale } = useI18n();
+  const metrics = useMemo(() => metricsProp ?? localizeMetrics(metricEntries, locale), [metricsProp, locale]);
+
   return (
     <motion.div
       variants={staggerContainer}

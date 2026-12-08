@@ -10,8 +10,8 @@ type OperatorProfileCardProps = {
   name: string;
   role: string;
   region: string;
-  /** Optional operator id printed in the badge. */
-  operatorId?: string;
+  /** Last identity field — label + value, e.g. EXP · 6+ YRS (facts only). */
+  fact: { label: string; value: string };
   /** Optional status flag. Defaults to AVAILABLE. */
   status?: { label: string; tone: "positive" | "amber" | "muted" };
   className?: string;
@@ -38,7 +38,7 @@ export function OperatorProfileCard({
   name,
   role,
   region,
-  operatorId = "OP-0419",
+  fact,
   status = { label: "AVAILABLE", tone: "positive" },
   className,
 }: OperatorProfileCardProps) {
@@ -95,13 +95,6 @@ export function OperatorProfileCard({
           <CornerBracket position="bl" />
           <CornerBracket position="br" />
 
-          {/* Stamp — "AUTHENTIC" rotation */}
-          <div
-            aria-hidden
-            className="absolute right-3 bottom-3 rotate-[-6deg] rounded-sm border border-accent/60 bg-accent-soft px-1.5 py-0.5 mono text-[9px] tracking-[0.22em] text-accent uppercase"
-          >
-            Verified · 2026
-          </div>
         </div>
       </div>
 
@@ -110,7 +103,7 @@ export function OperatorProfileCard({
         <Field label="NAME" value={name} />
         <Field label="ROLE" value={role} tone="amber" />
         <Field label="REGION" value={region} />
-        <Field label="ID" value={operatorId} mono />
+        <Field label={fact.label} value={fact.value} mono />
       </dl>
 
       {/* Magnetic strip footer */}

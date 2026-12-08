@@ -13,6 +13,8 @@ import { TerminalWindow } from "@/components/system/TerminalWindow";
 import { TypewriterText } from "@/components/system/TypewriterText";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/language-provider";
+import { architectureCopy } from "@/content/architecture";
+import { pick } from "@/content/l10n";
 import { profile } from "@/content/profile";
 import { fadeUp, heroStagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -25,14 +27,15 @@ import { cn } from "@/lib/utils";
  *   - Left col (7): identity terminal — boot sequence → headline →
  *     animated lede with typewriter → CTAs → status indicators
  *   - Right col (5): OperatorProfileCard (natural color portrait in
- *     retro ID frame) on top, ArchitectureCanvas terminal below
- *   - Diagnostics strip with KPI metrics closes the hero
+ *     retro ID frame) on top, ArchitectureCanvas terminal below — an
+ *     illustrative reference architecture, not a live system
+ *   - Diagnostics strip with CV-derived KPIs (content/metrics.ts)
  *
  * Mobile collapses everything into a single column and shortens the boot
  * sequence so first paint stays under control.
  */
 export function HeroSection() {
-  const { dictionary } = useI18n();
+  const { dictionary, locale } = useI18n();
   const reducedMotion = useReducedMotion();
   const [bootDone, setBootDone] = useState<boolean>(false);
 
@@ -103,7 +106,7 @@ export function HeroSection() {
                     <p className="mono mt-3 text-[13px] tracking-[0.04em] text-ink-mono md:text-sm">
                       <span aria-hidden className="text-ink-faint">$ </span>
                       <TypewriterText
-                        text={dictionary.hero.eyebrow}
+                        text={profile.headline}
                         speed={64}
                         delay={150}
                       />
@@ -111,7 +114,7 @@ export function HeroSection() {
 
                     {/* Lede */}
                     <p className="mt-5 max-w-2xl text-base leading-7 text-ink-soft md:text-[17px] md:leading-8">
-                      {dictionary.hero.intro}
+                      {pick(profile.heroIntro, locale)}
                     </p>
 
                     {/* CTAs as command buttons */}
@@ -132,11 +135,11 @@ export function HeroSection() {
                         variant="outline"
                         className="rounded-sm border-line bg-transparent text-ink hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
                       >
-                        <Link href={profile.resumePath} target="_blank">
+                        <a href={profile.resumePath} download={profile.resumeFileName}>
                           <span className="mono mr-2 text-ink-faint">{">"}</span>
                           {dictionary.common.downloadCv}
                           <Download className="ml-2 h-4 w-4" />
-                        </Link>
+                        </a>
                       </Button>
 
                       <Button
@@ -167,8 +170,8 @@ export function HeroSection() {
                     {/* Inline status indicators */}
                     <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
                       <StatusChip dot="positive" label="STATUS" value="AVAILABLE" />
-                      <StatusChip dot="amber" label="MODE" value="BACKEND · ARCHITECTURE" />
-                      <StatusChip dot="cyan" label="REGION" value="EU · MD" />
+                      <StatusChip dot="amber" label="MODE" value={profile.heroStatus.mode} />
+                      <StatusChip dot="cyan" label="REGION" value={profile.heroStatus.region} />
                     </div>
                   </motion.div>
                 ) : null}
@@ -182,18 +185,18 @@ export function HeroSection() {
               src={profile.avatar}
               alt={`${profile.name} portrait`}
               name={profile.name}
-              role="Senior Backend Engineer · Systems Architect"
-              region="Chișinău · EU"
-              operatorId="OP-0419"
+              role={profile.headline}
+              region={`${profile.city} · ${profile.countryCode}`}
+              fact={{ label: "EXP", value: `${profile.yearsOfExperience} YRS` }}
               status={{ label: "AVAILABLE", tone: "positive" }}
             />
 
             <TerminalWindow
-              title="albot-os ~ system_architecture.svg"
-              badge="RENDER"
+              title="albot-os ~ reference_architecture.svg"
+              badge="REFERENCE"
               badgeTone="amber"
               bodyClassName="p-0 md:p-0"
-              promptText="> visual diagnostics"
+              promptText={pick(architectureCopy.caption, locale)}
             >
               <ArchitectureCanvas className="rounded-none border-0 shadow-none" />
             </TerminalWindow>

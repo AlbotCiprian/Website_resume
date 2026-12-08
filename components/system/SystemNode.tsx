@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 export type SystemNodeTone = "default" | "accent" | "warm" | "positive";
 
 type SystemNodeProps = {
-  /** Display label, e.g. "API Gateway". */
+  /** Display label, e.g. "REST API". */
   label: string;
-  /** Optional secondary mono detail, e.g. "v2.1 · 1.2k rps". */
+  /** Optional secondary mono detail, e.g. "Node.js · .NET". */
   meta?: string;
   /** Visual tone. */
   tone?: SystemNodeTone;
