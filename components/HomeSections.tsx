@@ -16,6 +16,8 @@ import { BlogCard } from "@/components/BlogCard";
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/ContactForm";
 import { HeroSection } from "@/components/hero/HeroSection";
+import { CopyEmail } from "@/components/system/CopyEmail";
+import { LocalTime } from "@/components/system/LocalTime";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Section } from "@/components/Section";
 import { TechStack } from "@/components/TechStack";
@@ -73,29 +75,9 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
         variant="dark"
       />
 
-      <AboutTerminalSection
-        whyChooseItems={whyChooseItems}
-        title={dictionary.home.why.title}
-        eyebrow={dictionary.home.why.eyebrow}
-        description={dictionary.home.why.description}
-        blueprintTitle={dictionary.home.blueprintTitle}
-        blueprintDescription={dictionary.home.blueprintDescription}
-      />
-
-      <Section
-        id="experience"
-        commandIndex="03"
-        command="experience.log"
-        eyebrow={dictionary.home.experience.eyebrow}
-        title={dictionary.home.experience.title}
-        description={dictionary.home.experience.description}
-      >
-        <Timeline items={experienceItems} />
-      </Section>
-
       <Section
         id="featured-projects"
-        commandIndex="04"
+        commandIndex="02"
         command="project_archive/"
         eyebrow={dictionary.home.featured.eyebrow}
         title={dictionary.home.featured.title}
@@ -116,6 +98,27 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
           </Button>
         </div>
       </Section>
+
+      <Section
+        id="experience"
+        commandIndex="03"
+        command="experience.log"
+        eyebrow={dictionary.home.experience.eyebrow}
+        title={dictionary.home.experience.title}
+        description={dictionary.home.experience.description}
+      >
+        <Timeline items={experienceItems} condensed />
+      </Section>
+
+      <AboutTerminalSection
+        whyChooseItems={whyChooseItems}
+        title={dictionary.home.why.title}
+        eyebrow={dictionary.home.why.eyebrow}
+        description={dictionary.home.why.description}
+        blueprintTitle={dictionary.home.blueprintTitle}
+        blueprintDescription={dictionary.home.blueprintDescription}
+        commandIndex="04"
+      />
 
       <Section
         id="tech-stack"
@@ -211,8 +214,9 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
                 <span aria-hidden>{"// "}</span>
                 {dictionary.common.directChannels}
               </h3>
-              <ul className="mt-4 space-y-3 text-[14px]">
-                {profile.socials.map((social) => (
+              <CopyEmail email={profile.email} className="mt-4" />
+              <ul className="mt-5 space-y-3 text-[14px]">
+                {profile.socials.filter((social) => social.label !== "Email").map((social) => (
                   <li key={social.label}>
                     <Link
                       href={social.href}
@@ -225,9 +229,15 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
                   </li>
                 ))}
               </ul>
-              <div className="mt-8 border-t border-line-subtle pt-4 mono text-[11px] tracking-[0.18em] text-ink-faint uppercase">
-                <span aria-hidden className="text-ink-mono">$ </span>
-                location: {pick(profile.location, locale)}
+              <div className="mt-8 space-y-1.5 border-t border-line-subtle pt-4 mono text-[11px] tracking-[0.18em] text-ink-faint uppercase">
+                <p>
+                  <span aria-hidden className="text-ink-mono">$ </span>
+                  location: {pick(profile.location, locale)}
+                </p>
+                <p>
+                  <span aria-hidden className="text-ink-mono">$ </span>
+                  <LocalTime label={dictionary.common.localTime} />
+                </p>
               </div>
             </div>
           </motion.article>

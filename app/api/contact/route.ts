@@ -37,6 +37,33 @@ function sanitizeHeaderValue(value: string): string {
   return value.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/**
+ * Machine-readable result codes. The client maps them to EN/RO text, so the
+ * English `error` string is only a fallback and never carries internals.
+ */
+type ContactCode =
+  | "sent"
+  | "rate_limited"
+  | "invalid_payload"
+  | "invalid_name"
+  | "invalid_email"
+  | "invalid_message"
+  | "security_failed"
+  | "send_failed";
+
+function fail(code: ContactCode, error: string, status: number) {
+  return NextResponse.json({ code, error }, { status });
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -188,11 +215,11 @@ async function sendEmail({
 
   const htmlBody = `
     <h2>Contact Form Submission</h2>
-    <p><strong>Date/Time:</strong> ${submittedAtFormatted}</p>
-    <p><strong>Name:</strong> ${name}</p>
-    <p><strong>Email:</strong> ${email}</p>
+    <p><strong>Date/Time:</strong> ${escapeHtml(submittedAtFormatted)}</p>
+    <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+    <p><strong>Email:</strong> ${escapeHtml(email)}</p>
     <p><strong>Message:</strong></p>
-    <p>${message.replace(/\n/g, "<br />")}</p>
+    <p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>
   `;
 
   if (process.env.RESEND_API_KEY) {
@@ -245,12 +272,7 @@ export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown-ip";
 
   if (isRateLimited(ip)) {
-    return NextResponse.json(
-      {
-        error: "Too many requests. Please wait a minute and try again.",
-      },
-      { status: 429 },
-    );
+    return fail("rate_limited", "Too many requests. Please wait a minute and try again.", 429);
   }
 
   let payload: ContactPayload;
@@ -258,7 +280,7 @@ export async function POST(request: NextRequest) {
   try {
     payload = (await request.json()) as ContactPayload;
   } catch {
-    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+    return fail("invalid_payload", "Invalid request payload.", 400);
   }
 
   const name = sanitize(payload.name);
@@ -268,22 +290,19 @@ export async function POST(request: NextRequest) {
   const recaptchaToken = sanitize(payload.recaptchaToken);
 
   if (website.length > 0) {
-    return NextResponse.json({ message: "Message sent." }, { status: 200 });
+    return NextResponse.json({ code: "sent", message: "Message sent." }, { status: 200 });
   }
 
   if (name.length < 2 || name.length > 80) {
-    return NextResponse.json({ error: "Name must be between 2 and 80 characters." }, { status: 400 });
+    return fail("invalid_name", "Name must be between 2 and 80 characters.", 400);
   }
 
   if (!isValidEmail(email) || email.length > 160) {
-    return NextResponse.json({ error: "A valid email address is required." }, { status: 400 });
+    return fail("invalid_email", "A valid email address is required.", 400);
   }
 
   if (message.length < 20 || message.length > 2000) {
-    return NextResponse.json(
-      { error: "Message must be between 20 and 2000 characters." },
-      { status: 400 },
-    );
+    return fail("invalid_message", "Message must be between 20 and 2000 characters.", 400);
   }
 
   const recaptchaResult = await verifyRecaptcha({
@@ -292,7 +311,9 @@ export async function POST(request: NextRequest) {
   });
 
   if (!recaptchaResult.ok) {
-    return NextResponse.json({ error: recaptchaResult.reason }, { status: 400 });
+    // The reason can name server configuration: log it, never return it.
+    console.error(`[contact] reCAPTCHA rejected: ${recaptchaResult.reason}`);
+    return fail("security_failed", "Security check failed.", 400);
   }
 
   try {
@@ -302,13 +323,13 @@ export async function POST(request: NextRequest) {
       message,
       submittedAt: new Date(),
     });
-    return NextResponse.json({ message: "Thanks, your message was sent successfully." }, { status: 200 });
-  } catch (error) {
     return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : "Email service is not available right now.",
-      },
-      { status: 500 },
+      { code: "sent", message: "Thanks, your message was sent successfully." },
+      { status: 200 },
     );
+  } catch (error) {
+    // Provider errors can name env vars or SMTP hosts: log, return a code.
+    console.error("[contact] send failed:", error instanceof Error ? error.message : error);
+    return fail("send_failed", "Email service is not available right now.", 500);
   }
 }

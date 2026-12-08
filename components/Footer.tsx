@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { Github, Linkedin, Mail, Power, Send, Terminal } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import { Container } from "@/components/Container";
+import { useChisinauTime } from "@/components/system/LocalTime";
 import { useI18n } from "@/components/providers/language-provider";
 import { pick } from "@/content/l10n";
 import { profile, type SocialLink } from "@/content/profile";
@@ -24,7 +24,7 @@ export function Footer() {
   const { dictionary, locale } = useI18n();
   const socialHref = (label: SocialLink["label"]) =>
     profile.socials.find((social) => social.label === label)?.href ?? profile.website;
-  const clock = useUtcClock();
+  const clock = useChisinauTime();
 
   const footerLinks = [
     {
@@ -49,7 +49,7 @@ export function Footer() {
       items: [
         { label: profile.email, href: `mailto:${profile.email}` },
         { label: profile.phone, href: profile.phoneHref },
-        { label: pick(profile.location, locale), href: "#" },
+        { label: pick(profile.location, locale) },
       ],
     },
   ];
@@ -152,7 +152,9 @@ export function Footer() {
           <span className="inline-flex items-center gap-3 text-ink-faint">
             <span>{dictionary.footer.builtWith}</span>
             <span aria-hidden className="hidden h-1 w-1 rounded-full bg-ink-faint md:inline-block" />
-            <span className="hidden text-ink-mono md:inline">{clock}</span>
+            <span className="hidden text-ink-mono md:inline">
+              Chișinău <time suppressHydrationWarning>{clock.time}</time> {clock.offset}
+            </span>
           </span>
         </div>
       </div>
@@ -167,7 +169,7 @@ export function Footer() {
 function FooterGroup({
   group,
 }: {
-  group: { title: string; items: { label: string; href: string }[] };
+  group: { title: string; items: { label: string; href?: string }[] };
 }) {
   return (
     <div>
@@ -178,21 +180,25 @@ function FooterGroup({
       <ul className="mt-4 space-y-3 text-[14px] text-ink-soft">
         {group.items.map((item) => (
           <li key={`${group.title}-${item.label}`}>
-            <Link
-              href={item.href}
-              className="group relative inline-flex items-baseline gap-2 transition-colors hover:text-ink"
-            >
-              <span aria-hidden className="mono text-[10px] tracking-[0.18em] text-ink-faint opacity-0 transition-opacity group-hover:opacity-100">
-                {">"}
-              </span>
-              <span className="relative pb-0.5">
-                {item.label}
-                <span
-                  aria-hidden
-                  className="absolute right-0 bottom-0 left-0 h-px origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100"
-                />
-              </span>
-            </Link>
+            {item.href ? (
+              <Link
+                href={item.href}
+                className="group relative inline-flex items-baseline gap-2 transition-colors hover:text-ink"
+              >
+                <span aria-hidden className="mono text-[10px] tracking-[0.18em] text-ink-faint opacity-0 transition-opacity group-hover:opacity-100">
+                  {">"}
+                </span>
+                <span className="relative pb-0.5">
+                  {item.label}
+                  <span
+                    aria-hidden
+                    className="absolute right-0 bottom-0 left-0 h-px origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100"
+                  />
+                </span>
+              </Link>
+            ) : (
+              <span>{item.label}</span>
+            )}
           </li>
         ))}
       </ul>
@@ -225,25 +231,4 @@ function ChannelLink({
       {children}
     </Link>
   );
-}
-
-/* --------------------------------------------------------------- */
-/* useUtcClock — small hook for the status bar clock                */
-/* --------------------------------------------------------------- */
-
-function useUtcClock() {
-  const [now, setNow] = useState<string>("--:--:--");
-
-  useEffect(() => {
-    const tick = () => {
-      const date = new Date();
-      const pad = (value: number) => value.toString().padStart(2, "0");
-      setNow(`${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())} UTC`);
-    };
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return now;
 }

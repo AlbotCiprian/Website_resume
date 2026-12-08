@@ -130,7 +130,7 @@ export function HeroSection() {
                   variant="outline"
                   className="rounded-sm border-line bg-transparent text-ink hover:border-accent-positive/50 hover:bg-canvas/40 hover:text-accent-positive"
                 >
-                  <Link href="#experience">
+                  <Link href="/resume">
                     <span className="mono mr-2 text-ink-faint">{">"}</span>
                     {dictionary.common.resume}
                     <FileText className="ml-2 h-4 w-4" />

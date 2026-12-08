@@ -11,6 +11,8 @@ type TimelineItemProps = {
   item: ExperienceItem;
   index: number;
   isLast?: boolean;
+  /** Show only the first N bullets (condensed Home log). All of them by default. */
+  maxBullets?: number;
 };
 
 /**
@@ -22,8 +24,9 @@ type TimelineItemProps = {
  * On mobile, the row collapses to a vertical stack with the rail
  * dot on the left and the period rendered above the role.
  */
-export function TimelineItem({ item, index, isLast }: TimelineItemProps) {
+export function TimelineItem({ item, index, isLast, maxBullets }: TimelineItemProps) {
   const reducedMotion = useReducedMotion();
+  const bullets = maxBullets ? item.bullets.slice(0, maxBullets) : item.bullets;
 
   return (
     <motion.article
@@ -76,7 +79,7 @@ export function TimelineItem({ item, index, isLast }: TimelineItemProps) {
         </p>
 
         <ul className="mt-4 space-y-2 border-l border-line-subtle pl-3">
-          {item.bullets.map((bullet) => (
+          {bullets.map((bullet) => (
             <li key={bullet} className="flex gap-2 text-[13.5px] leading-6 text-ink-soft">
               <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
               <span>{bullet}</span>

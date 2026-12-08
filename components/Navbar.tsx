@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { useI18n } from "@/components/providers/language-provider";
+import { profile } from "@/content/profile";
 import { siteVersion } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-const observedSections = ["profile", "about", "experience", "featured-projects", "tech-stack", "blog-preview", "contact"];
+const observedSections = ["profile", "featured-projects", "experience", "about", "tech-stack", "blog-preview", "contact"];
 
 type NavItem = {
   /** Display label in caps — rendered between `[ ]` brackets. */
@@ -166,6 +167,7 @@ export function Navbar() {
 
           {/* Right cluster */}
           <div className="flex items-center gap-2">
+            <CvDownloadLink className="hidden md:inline-flex" />
             <div className="hidden md:block">
               <LanguageToggle />
             </div>
@@ -237,6 +239,30 @@ function MenuLink({ item, active }: { item: NavItem; active: boolean }) {
         />
       ) : null}
     </Link>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* CV download — always one click away (recruiters' primary action)    */
+/* ------------------------------------------------------------------ */
+
+function CvDownloadLink({ className }: { className?: string }) {
+  const { dictionary } = useI18n();
+  return (
+    <a
+      href={profile.resumePath}
+      download={profile.resumeFileName}
+      aria-label={dictionary.resumePage.downloadPdf}
+      className={cn(
+        "mono inline-flex h-9 items-center gap-1.5 rounded-sm border border-accent/40 bg-accent-soft px-2.5 text-[11px] tracking-[0.2em] text-accent uppercase transition-colors hover:bg-accent hover:text-canvas",
+        className,
+      )}
+    >
+      <span aria-hidden className="opacity-60">{"["}</span>
+      <span>{dictionary.common.cv}</span>
+      <Download aria-hidden className="h-3.5 w-3.5" />
+      <span aria-hidden className="opacity-60">{"]"}</span>
+    </a>
   );
 }
 
@@ -329,7 +355,8 @@ function MobileSheet({ open, navItems, pathname, activeSection, onClose }: Mobil
           })}
         </ul>
 
-        <div className="flex items-center justify-end border-t border-line-subtle bg-canvas/55 px-3 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-line-subtle bg-canvas/55 px-3 py-3">
+          <CvDownloadLink className="h-10" />
           <LanguageToggle />
         </div>
       </nav>

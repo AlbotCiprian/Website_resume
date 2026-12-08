@@ -23,6 +23,8 @@ type AboutTerminalSectionProps = {
   description: string;
   blueprintTitle: string;
   blueprintDescription: string;
+  /** Section number in the `// NN — ./whoami` header. */
+  commandIndex?: string;
 };
 
 /**
@@ -42,6 +44,7 @@ export function AboutTerminalSection({
   description,
   blueprintTitle,
   blueprintDescription,
+  commandIndex = "02",
 }: AboutTerminalSectionProps) {
   const { dictionary, locale } = useI18n();
 
@@ -59,7 +62,7 @@ export function AboutTerminalSection({
             className="mono mb-5 flex items-center gap-2 text-[11px] tracking-[0.2em] text-ink-mono uppercase"
           >
             <span className="text-ink-faint">{"//"}</span>
-            <span className="text-ink-faint">02 —</span>
+            <span className="text-ink-faint">{commandIndex} —</span>
             <span>./whoami</span>
             <span aria-hidden className="ml-2 hairline w-12" />
             <span className="text-ink-faint">{eyebrow}</span>
