@@ -133,6 +133,7 @@ export const projects: ProjectEntry[] = [
     image: "/images/projects/case-corporate-man-crm.svg",
     featured: true,
     caseStudy: true,
+    demo: "https://optgroup.corporate-man.com/",
     seo: {
       title: "Corporate Man CRM | .NET, React & PostgreSQL CRM for Romania",
       description:
@@ -187,6 +188,7 @@ export const projects: ProjectEntry[] = [
     image: "/images/projects/case-xel-ai-core.svg",
     featured: true,
     caseStudy: true,
+    demo: "https://xelai.xelaktech.com/",
     seo: {
       title: "Xel AI Core | Multi-tenant AI Business-Agent Platform",
       description:
