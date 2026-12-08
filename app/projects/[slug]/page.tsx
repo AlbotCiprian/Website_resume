@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, ExternalLink, Mail } from "lucide-react";
 
 import { Section } from "@/components/Section";
 import { Badge } from "@/components/ui/badge";
+import { pick } from "@/content/l10n";
+import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { localizeProject, projectPath } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
@@ -95,6 +97,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
   const t = dictionary.caseStudyPage;
   const project = localizeProject(entry, locale);
   const file = project.slug.replace(/-/g, "_");
+  const nextEntry = caseStudies[(caseStudies.indexOf(entry) + 1) % caseStudies.length];
 
   return (
     <div className="pb-24">
@@ -197,6 +200,52 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             </Panel>
           </div>
         ) : null}
+
+        {/* Closing panel — a next step at the point of highest interest */}
+        <div className="mt-8 overflow-hidden rounded-md border border-accent/35 bg-elevated/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+          <div className="flex items-center gap-2 border-b border-line-subtle bg-canvas/60 px-4 py-2">
+            <span className="mono flex-1 text-[11px] tracking-[0.16em] text-ink-mono uppercase">
+              <span aria-hidden className="text-ink-faint">$ </span>next_step.sh
+            </span>
+          </div>
+          <div className="flex flex-col gap-6 p-5 md:flex-row md:items-center md:justify-between md:p-6">
+            <div>
+              <h2 className="text-[18px] font-semibold text-ink">{t.closingTitle}</h2>
+              <p className="mt-1.5 max-w-xl text-[14px] leading-6 text-ink-soft">{t.closingText}</p>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/#contact"
+                className="inline-flex h-9 items-center rounded-sm bg-accent px-4 text-[14px] font-medium text-canvas transition-colors hover:bg-accent-warning"
+              >
+                <span aria-hidden className="mono mr-2 text-canvas/70">{">"}</span>
+                {t.discuss}
+                <Mail className="ml-2 h-4 w-4" />
+              </Link>
+              <a
+                href={profile.resumePath}
+                download={profile.resumeFileName}
+                className="inline-flex h-9 items-center rounded-sm border border-line px-4 text-[14px] text-ink transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
+              >
+                <span aria-hidden className="mono mr-2 text-ink-faint">{">"}</span>
+                {dictionary.common.downloadCv}
+                <Download className="ml-2 h-4 w-4" />
+              </a>
+            </div>
+          </div>
+          {nextEntry && nextEntry.slug !== entry.slug ? (
+            <Link
+              href={projectPath(nextEntry.slug)}
+              className="group flex items-center justify-between gap-3 border-t border-line-subtle bg-canvas/55 px-5 py-3 transition-colors hover:bg-bezel/30"
+            >
+              <span className="mono text-[10.5px] tracking-[0.18em] text-ink-faint uppercase">{t.next}</span>
+              <span className="inline-flex items-center gap-2 text-[14px] text-ink transition-colors group-hover:text-accent">
+                {pick(nextEntry.title, locale)}
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+          ) : null}
+        </div>
       </Section>
     </div>
   );

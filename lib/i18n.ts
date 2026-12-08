@@ -162,6 +162,10 @@ export const dictionaries = {
       verification: "How I verified it",
       gallery: "Screens",
       back: "Back to projects",
+      closingTitle: "Building something similar?",
+      closingText: "I can walk you through the architecture, the trade-offs and how it runs in production.",
+      discuss: "Discuss a similar system",
+      next: "Next case",
     },
     resumePage: {
       eyebrow: "Resume",
@@ -341,6 +345,10 @@ export const dictionaries = {
       verification: "Cum am verificat",
       gallery: "Capturi",
       back: "Înapoi la proiecte",
+      closingTitle: "Construiești ceva similar?",
+      closingText: "Îți pot explica arhitectura, compromisurile și cum rulează în producție.",
+      discuss: "Hai să discutăm un sistem similar",
+      next: "Următorul caz",
     },
     resumePage: {
       eyebrow: "CV",
