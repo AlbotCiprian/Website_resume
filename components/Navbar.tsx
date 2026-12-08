@@ -268,8 +268,11 @@ function MobileSheet({ open, navItems, pathname, activeSection, onClose }: Mobil
       inert={!open}
       className={cn(
         "fixed inset-x-0 top-14 bottom-0 z-40 md:hidden",
-        "transition-[opacity,visibility] duration-200",
-        open ? "visible opacity-100" : "invisible opacity-0",
+        // Opening: visibility flips immediately so focus can move in; closing
+        // keeps the fade (visibility transitions out after the opacity).
+        open
+          ? "visible opacity-100 transition-opacity duration-200"
+          : "invisible opacity-0 transition-[opacity,visibility] duration-200",
       )}
       aria-hidden={!open}
     >
