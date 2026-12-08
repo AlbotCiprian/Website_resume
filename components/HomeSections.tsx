@@ -7,7 +7,7 @@ import { ArrowRight, Send } from "lucide-react";
 import { useMemo } from "react";
 
 import type { PostMeta } from "@/lib/mdx";
-import type { ProjectItem } from "@/content/projects";
+import type { ProjectEntry } from "@/content/projects";
 import { fadeUp, revealOnScroll, staggerContainer } from "@/lib/motion";
 
 import { AboutTerminalSection } from "@/components/system/AboutTerminalSection";
@@ -26,7 +26,7 @@ import { pick } from "@/content/l10n";
 import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { techPartners } from "@/content/tech-partners";
-import { localizeExperience, localizePrinciples, localizeSkills } from "@/lib/content";
+import { localizeExperience, localizePrinciples, localizeProjects, localizeSkills } from "@/lib/content";
 
 const GithubFeed = dynamic(() => import("@/components/GithubFeed").then((module) => module.GithubFeed), {
   ssr: false,
@@ -42,12 +42,13 @@ const GithubFeed = dynamic(() => import("@/components/GithubFeed").then((module)
   ),
 });
 
-export function HomeSections({ featuredProjects, latestPosts }: { featuredProjects: ProjectItem[]; latestPosts: PostMeta[] }) {
+export function HomeSections({ featuredProjects, latestPosts }: { featuredProjects: ProjectEntry[]; latestPosts: PostMeta[] }) {
   const { dictionary, locale } = useI18n();
 
   const whyChooseItems = useMemo(() => localizePrinciples(profile.principles, locale), [locale]);
   const experienceItems = useMemo(() => localizeExperience(experience, locale), [locale]);
   const skillGroups = useMemo(() => localizeSkills(skills, locale), [locale]);
+  const featuredItems = useMemo(() => localizeProjects(featuredProjects, locale), [featuredProjects, locale]);
 
   const socialLabelMap = useMemo(
     () => ({
@@ -97,7 +98,7 @@ export function HomeSections({ featuredProjects, latestPosts }: { featuredProjec
         description={dictionary.home.featured.description}
       >
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {featuredProjects.map((project) => (
+          {featuredItems.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
         </div>

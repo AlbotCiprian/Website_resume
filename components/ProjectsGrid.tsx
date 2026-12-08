@@ -1,17 +1,21 @@
-﻿"use client";
+"use client";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 
-import { projectCategories, type ProjectCategory, type ProjectItem } from "@/content/projects";
+import { projectCategories, type ProjectCategory, type ProjectEntry } from "@/content/projects";
+import { localizeProjects } from "@/lib/content";
 
 import { fadeUp } from "@/lib/motion";
 
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectFilters } from "@/components/ProjectFilters";
+import { useI18n } from "@/components/providers/language-provider";
 
-export function ProjectsGrid({ items }: { items: ProjectItem[] }) {
+export function ProjectsGrid({ entries }: { entries: ProjectEntry[] }) {
+  const { locale } = useI18n();
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>("All");
+  const items = useMemo(() => localizeProjects(entries, locale), [entries, locale]);
 
   const filteredProjects = useMemo(() => {
     if (selectedCategory === "All") {

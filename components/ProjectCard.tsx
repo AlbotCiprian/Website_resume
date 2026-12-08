@@ -30,7 +30,8 @@ import { cn } from "@/lib/utils";
 export function ProjectCard({ project }: { project: ProjectItem }) {
   const { dictionary } = useI18n();
 
-  const primaryHref = project.links.demo ?? project.links.caseStudy ?? project.links.github;
+  // Internal case study first: it explains the work; the public site is a footer link.
+  const primaryHref = project.links.caseStudy ?? project.links.demo ?? project.links.github;
   const filename = `${project.slug.replace(/-/g, "_")}.ts`;
   const hasFooterLinks = Boolean(project.links.github || project.links.demo || project.links.caseStudy);
 
@@ -96,14 +97,6 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
         <span className="mono inline-flex items-center gap-1 rounded-sm border border-line bg-canvas/65 px-1.5 py-0.5 text-[9.5px] tracking-[0.2em] text-ink-soft uppercase">
           {dictionary.filters[project.category] ?? project.category}
         </span>
-        {project.status ? (
-          <span
-            className="mono inline-flex items-center gap-1 rounded-sm border border-accent-warning/40 bg-accent-warning/10 px-1.5 py-0.5 text-[9.5px] tracking-[0.2em] text-accent-warning uppercase"
-            title={project.status}
-          >
-            WIP
-          </span>
-        ) : null}
       </div>
 
       {/* Media */}
@@ -112,7 +105,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
           href={primaryHref}
           target={primaryHref.startsWith("http") ? "_blank" : undefined}
           rel={primaryHref.startsWith("http") ? "noopener noreferrer" : undefined}
-          aria-label={`Open ${project.title}`}
+          aria-label={`${dictionary.common.open} ${project.title}`}
           className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         >
           {media}
@@ -157,7 +150,8 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
             ))}
             {project.implementation.length > 2 ? (
               <li className="mono text-[10.5px] tracking-[0.16em] text-ink-faint uppercase">
-                +{project.implementation.length - 2} more in case study
+                +{project.implementation.length - 2}{" "}
+                {project.caseStudy ? dictionary.common.moreInCaseStudy : dictionary.common.more}
               </li>
             ) : null}
           </ul>
@@ -211,11 +205,13 @@ function FooterLink({
   icon: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const external = href.startsWith("http");
+
   return (
     <Link
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
       className="inline-flex items-center gap-1.5 text-ink-soft transition-colors hover:text-accent"
     >
       <span aria-hidden className="text-ink-faint">{">"}</span>

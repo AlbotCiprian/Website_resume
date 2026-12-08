@@ -1,6 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 
-import type { ProjectItem } from "@/content/projects";
+import type { ProjectEntry } from "@/content/projects";
 
 import { absoluteUrl } from "@/lib/utils";
 
@@ -10,7 +10,9 @@ export const siteConfig = {
   description:
     "Premium backend engineering portfolio focused on scalable APIs, banking-grade systems, and architecture leadership.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ogImage: "/images/projects/saas-core.svg",
+  // Must stay a raster 1200x630 image — LinkedIn/X/Facebook/Slack and AI link
+  // previews do not render SVG. Regenerate from docs/og-template.html.
+  ogImage: "/og-image.png",
   creator: "Albot Ciprian",
 };
 
@@ -124,7 +126,7 @@ export function articleJsonLd({
   };
 }
 
-export function projectsJsonLd(items: ProjectItem[]) {
+export function projectsJsonLd(items: ProjectEntry[]) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -135,12 +137,12 @@ export function projectsJsonLd(items: ProjectItem[]) {
       item: {
         "@type": "CreativeWork",
         name: project.seo.title,
-        headline: project.title,
-        alternativeHeadline: project.subtitle,
+        headline: typeof project.title === "string" ? project.title : project.title.en,
+        alternativeHeadline: project.subtitle.en,
         description: project.seo.description,
         image: absoluteUrl(project.image),
-        url: absoluteUrl(`/projects#${project.slug}`),
-        sameAs: project.links.demo,
+        url: absoluteUrl(project.caseStudy ? `/projects/${project.slug}` : `/projects#${project.slug}`),
+        sameAs: project.demo,
         keywords: project.seo.keywords.join(", "),
         genre: project.category,
         creator: {

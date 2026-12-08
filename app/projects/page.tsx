@@ -1,4 +1,4 @@
-﻿import { ProjectsGrid } from "@/components/ProjectsGrid";
+import { ProjectsGrid } from "@/components/ProjectsGrid";
 import { Section } from "@/components/Section";
 import { projects } from "@/content/projects";
 import { getServerDictionary } from "@/lib/i18n-server";
@@ -33,7 +33,7 @@ export default async function ProjectsPage() {
         description={dictionary.projectsPage.description}
         className="pt-16"
       >
-        <ProjectsGrid items={projects} />
+        <ProjectsGrid entries={projects} />
       </Section>
     </>
   );

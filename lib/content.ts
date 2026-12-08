@@ -2,6 +2,7 @@ import type { ExperienceEntry, ExperienceItem } from "@/content/experience";
 import { formatPeriod, pick, pickAll, type Locale } from "@/content/l10n";
 import type { MetricEntry } from "@/content/metrics";
 import type { PrincipleEntry } from "@/content/profile";
+import type { ProjectEntry, ProjectItem } from "@/content/projects";
 import type { SkillGroup, SkillGroupEntry } from "@/content/skills";
 
 /**
@@ -47,6 +48,41 @@ export function localizePrinciples(entries: readonly PrincipleEntry[], locale: L
     description: pick(entry.description, locale),
     outcome: pick(entry.outcome, locale),
   }));
+}
+
+export function projectPath(slug: string) {
+  return `/projects/${slug}`;
+}
+
+export function localizeProject(entry: ProjectEntry, locale: Locale): ProjectItem {
+  return {
+    slug: entry.slug,
+    title: pick(entry.title, locale),
+    subtitle: pick(entry.subtitle, locale),
+    description: pick(entry.description, locale),
+    context: pick(entry.context, locale),
+    implementation: pickAll(entry.built, locale),
+    stack: entry.stack,
+    integrations: pickAll(entry.integrations, locale),
+    role: pick(entry.role, locale),
+    verification: pickAll(entry.verification, locale),
+    category: entry.category,
+    tags: pickAll(entry.tags ?? entry.stack, locale),
+    image: entry.image,
+    video: entry.video,
+    screenshots: entry.screenshots,
+    featured: entry.featured,
+    caseStudy: entry.caseStudy,
+    seo: entry.seo,
+    links: {
+      demo: entry.demo,
+      caseStudy: entry.caseStudy ? projectPath(entry.slug) : undefined,
+    },
+  };
+}
+
+export function localizeProjects(entries: readonly ProjectEntry[], locale: Locale): ProjectItem[] {
+  return entries.map((entry) => localizeProject(entry, locale));
 }
 
 export type Metric = { value: string; label: string; meta: string };
